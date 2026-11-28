@@ -99,7 +99,7 @@ export default function CampaignDashboard() {
   const pcCount = characters.filter((c) => c.character_type === 'pc').length;
   const npcCount = characters.filter((c) => c.character_type === 'npc').length;
   const lastSession = sessions[0];
-  const recentCharacters = characters.slice(0, 5);
+  const recentCharacters = characters.slice(0, 8);
 
   if (campaignLoading) {
     return (
@@ -314,97 +314,57 @@ export default function CampaignDashboard() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-8 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Quick Stats */}
-          <div className="lg:col-span-1">
-            <div className="space-y-4">
-              {/* Characters Stat */}
-              <div className="bg-card border border-border hover:border-border rounded-lg p-6 transition-all">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-foreground font-semibold flex items-center gap-2">
-                    <Users className="size-5 text-primary" />
-                    {t('campaign.stats.characters')}
-                  </h3>
-                  <Link
-                    to={`/campaign/${campaignSlug}/characters`}
-                    aria-label={t('campaign.stats.characters')}
-                    className="text-primary hover:text-foreground p-2 -m-2"
-                  >
-                    <ChevronRight className="size-5" />
-                  </Link>
-                </div>
-                <div className="space-y-2">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">{t('campaign.stats.total')}</span>
-                    <span className="text-foreground font-bold text-lg">{pcCount + npcCount}</span>
-                  </div>
-                  <div className="w-full bg-muted rounded-full h-2">
-                    <div
-                      className="bg-primary h-2 rounded-full"
-                      style={{
-                        width: `${((pcCount + npcCount) / Math.max(pcCount + npcCount, 1)) * 100}%`,
-                      }}
-                    />
-                  </div>
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>{t('characterList.pcCount', { count: pcCount })}</span>
-                    <span>{t('characterList.npcCount', { count: npcCount })}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Sessions Stat */}
-              <div className="bg-card border border-border hover:border-border rounded-lg p-6 transition-all">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-foreground font-semibold flex items-center gap-2">
-                    <BookOpen className="size-5 text-primary" />
-                    {t('campaign.stats.sessions')}
-                  </h3>
-                  <Link
-                    to={`/campaign/${campaignSlug}/sessions`}
-                    aria-label={t('campaign.stats.sessions')}
-                    className="text-primary hover:text-foreground p-2 -m-2"
-                  >
-                    <ChevronRight className="size-5" />
-                  </Link>
-                </div>
-                <p className="text-foreground font-bold text-lg">{sessions.length}</p>
-                {lastSession && (
-                  <p className="text-muted-foreground text-sm mt-2">
-                    {t('campaign.stats.lastSession', {
-                      date: lastSession.date
-                        ? new Date(`${lastSession.date}T00:00:00`).toLocaleDateString()
-                        : t('campaign.stats.noDate'),
-                    })}
-                  </p>
-                )}
-              </div>
-
-              {/* Notes Stat */}
-              <div className="bg-card border border-border hover:border-border rounded-lg p-6 transition-all">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-foreground font-semibold flex items-center gap-2">
-                    <Scroll className="size-5 text-primary" />
-                    {t('campaign.stats.notes')}
-                  </h3>
-                  <Link
-                    to={`/campaign/${campaignSlug}/notes`}
-                    aria-label={t('campaign.stats.notes')}
-                    className="text-primary hover:text-foreground p-2 -m-2"
-                  >
-                    <ChevronRight className="size-5" />
-                  </Link>
-                </div>
-              </div>
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-6">
+        {/* Quick stats: each tile is the way into that section */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+          <Link
+            to={`/campaign/${campaignSlug}/characters`}
+            className="flex items-center gap-3 bg-card border border-border hover:border-primary rounded-lg p-4 transition-colors"
+          >
+            <Users className="size-6 text-primary shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="text-foreground font-semibold">{t('campaign.stats.characters')}</p>
+              <p className="text-muted-foreground text-xs">
+                {t('characterList.pcCount', { count: pcCount })} · {t('characterList.npcCount', { count: npcCount })}
+              </p>
             </div>
-          </div>
+            <span className="text-foreground font-bold text-2xl">{pcCount + npcCount}</span>
+          </Link>
+          <Link
+            to={`/campaign/${campaignSlug}/sessions`}
+            className="flex items-center gap-3 bg-card border border-border hover:border-primary rounded-lg p-4 transition-colors"
+          >
+            <BookOpen className="size-6 text-primary shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="text-foreground font-semibold">{t('campaign.stats.sessions')}</p>
+              {lastSession && (
+                <p className="text-muted-foreground text-xs truncate">
+                  {t('campaign.stats.lastSession', {
+                    date: lastSession.date
+                      ? new Date(`${lastSession.date}T00:00:00`).toLocaleDateString()
+                      : t('campaign.stats.noDate'),
+                  })}
+                </p>
+              )}
+            </div>
+            <span className="text-foreground font-bold text-2xl">{sessions.length}</span>
+          </Link>
+          <Link
+            to={`/campaign/${campaignSlug}/notes`}
+            className="flex items-center gap-3 bg-card border border-border hover:border-primary rounded-lg p-4 transition-colors"
+          >
+            <Scroll className="size-6 text-primary shrink-0" />
+            <p className="text-foreground font-semibold flex-1">{t('campaign.stats.notes')}</p>
+            <ChevronRight className="size-5 text-muted-foreground" />
+          </Link>
+        </div>
 
+        <div>
           {/* Main Cards */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-6 items-start">
             {/* Recent Activity */}
             <div className="bg-card border border-border rounded-lg p-6">
-              <h3 className="text-xl font-bold text-foreground flex items-center gap-2 mb-6">
+              <h3 className="text-xl font-bold text-foreground flex items-center gap-2 mb-4">
                 <Clock className="size-5 text-primary" />
                 {t('campaign.activity.title')}
               </h3>
@@ -461,7 +421,7 @@ export default function CampaignDashboard() {
 
             {/* Recently Modified Characters */}
             <div className="bg-card border border-border rounded-lg p-6">
-              <h3 className="text-xl font-bold text-foreground flex items-center gap-2 mb-6">
+              <h3 className="text-xl font-bold text-foreground flex items-center gap-2 mb-4">
                 <Users className="size-5 text-primary" />
                 {t('campaign.party.title')}
               </h3>
@@ -471,12 +431,12 @@ export default function CampaignDashboard() {
                   {t('campaign.party.failedToLoadCharacters')}
                 </div>
               ) : recentCharacters.length > 0 ? (
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {recentCharacters.map((char) => (
                     <Link
                       key={char.id}
                       to={`/campaign/${campaignSlug}/character/${char.slug}`}
-                      className="block bg-muted/50 hover:bg-muted rounded-lg p-4 border border-border hover:border-border transition-all group"
+                      className="block bg-muted/50 hover:bg-muted rounded-lg px-3 py-2 border border-border transition-all group"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex-1">
@@ -493,7 +453,7 @@ export default function CampaignDashboard() {
                             })}
                           </p>
                           {char.player_name && (
-                            <p className="text-muted-foreground text-xs mt-1">
+                            <p className="text-muted-foreground text-xs">
                               {t('campaign.party.playedBy', { name: char.player_name })}
                             </p>
                           )}
@@ -506,7 +466,7 @@ export default function CampaignDashboard() {
                   {characters.length > recentCharacters.length && (
                     <Link
                       to={`/campaign/${campaignSlug}/characters`}
-                      className="block text-primary hover:text-foreground text-sm font-semibold transition-colors mt-4"
+                      className="block text-primary hover:text-foreground text-sm font-semibold transition-colors sm:col-span-2"
                     >
                       {t('campaign.party.viewAllCharacters', { count: characters.length })}
                     </Link>
@@ -529,113 +489,75 @@ export default function CampaignDashboard() {
         </div>
 
         {/* Quick Links */}
-        <div className="mt-12 bg-card border border-border rounded-lg p-8">
-          <h3 className="text-xl font-bold text-foreground mb-6">{t('campaign.toolkit.title')}</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Link
-              to={`/campaign/${campaignSlug}/characters`}
-              className="flex items-center gap-3 bg-muted hover:bg-muted hover:border-border border border-border rounded-lg p-4 transition-all group"
-            >
-              <Users className="size-6 text-primary" />
-              <div>
-                <p className="text-foreground font-semibold group-hover:text-primary transition-colors">
-                  {t('campaign.stats.characters')}
-                </p>
-                <p className="text-muted-foreground text-xs">{pcCount + npcCount}</p>
-              </div>
-            </Link>
-
-            <Link
-              to={`/campaign/${campaignSlug}/sessions`}
-              className="flex items-center gap-3 bg-muted hover:bg-muted hover:border-border border border-border rounded-lg p-4 transition-all group"
-            >
-              <BookOpen className="size-6 text-primary" />
-              <div>
-                <p className="text-foreground font-semibold group-hover:text-primary transition-colors">
-                  {t('campaign.stats.sessions')}
-                </p>
-                <p className="text-muted-foreground text-xs">{sessions.length}</p>
-              </div>
-            </Link>
-
-            <Link
-              to={`/campaign/${campaignSlug}/notes`}
-              className="flex items-center gap-3 bg-muted hover:bg-muted hover:border-border border border-border rounded-lg p-4 transition-all group"
-            >
-              <Scroll className="size-6 text-primary" />
-              <div>
-                <p className="text-foreground font-semibold group-hover:text-primary transition-colors">
-                  {t('campaign.stats.notes')}
-                </p>
-              </div>
-            </Link>
-          </div>
-
-          <div className="mt-4">
-            <Card className="hover-lift">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <Palette className="size-5 text-muted-foreground" />
-                  <h3 className="font-semibold">{t('campaign.theme')}</h3>
-                </div>
-                <p className="text-sm text-muted-foreground mb-3">{t('campaign.themeDescription')}</p>
-                <ThemePicker
-                  value={campaign.theme ?? null}
-                  onChange={(newTheme) => updateMutation.mutate({ id: campaign!.id, theme: newTheme })}
-                  allowNone
-                  disabled={updateMutation.isPending}
-                />
-                {updateMutation.isError && updateMutation.variables && 'theme' in updateMutation.variables && (
-                  <p className="text-sm text-destructive mt-1">{t('errors.saveFailed')}</p>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="mt-4">
-            <Card className="hover-lift">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <BookOpen className="size-5 text-muted-foreground" />
-                  <h3 className="font-semibold">{t('campaign.sourceBooks.title')}</h3>
-                </div>
-                <p className="text-sm text-muted-foreground mb-3">{t('campaign.sourceBooks.description')}</p>
-                <div className="space-y-2">
-                  {SOURCE_BOOKS.map((book) => {
-                    const allowed = campaign.allowed_source_books;
-                    const isChecked = allowed.includes(book.id);
-                    const isLastChecked = isChecked && allowed.length === 1;
-                    const bookId = `source-book-${book.id}`;
-                    return (
-                      <div key={book.id} className="flex items-center gap-2">
-                        <Checkbox
-                          id={bookId}
-                          checked={isChecked}
-                          disabled={isLastChecked || updateMutation.isPending}
-                          onCheckedChange={(checked) => {
-                            const nextList: SourceBookId[] = checked
-                              ? [...allowed, book.id]
-                              : allowed.filter((id) => id !== book.id);
-                            updateMutation.mutate({ id: campaign.id, allowed_source_books: nextList });
-                          }}
-                        />
-                        <Label htmlFor={bookId} className="cursor-pointer">
-                          {tg(`sourceBooks.${book.id}`)}
-                        </Label>
-                      </div>
-                    );
-                  })}
-                </div>
-                {campaign.allowed_source_books.length === 1 && (
-                  <p className="text-xs text-muted-foreground mt-2">{t('campaign.sourceBooks.lastBookWarning')}</p>
-                )}
-                {updateMutation.isError &&
-                  updateMutation.variables &&
-                  'allowed_source_books' in updateMutation.variables && (
+        <div className="mt-6 bg-card border border-border rounded-lg p-6">
+          <h3 className="text-xl font-bold text-foreground mb-4">{t('campaign.toolkit.title')}</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            <div>
+              <Card className="hover-lift">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Palette className="size-5 text-muted-foreground" />
+                    <h3 className="font-semibold">{t('campaign.theme')}</h3>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-3">{t('campaign.themeDescription')}</p>
+                  <ThemePicker
+                    value={campaign.theme ?? null}
+                    onChange={(newTheme) => updateMutation.mutate({ id: campaign!.id, theme: newTheme })}
+                    allowNone
+                    disabled={updateMutation.isPending}
+                  />
+                  {updateMutation.isError && updateMutation.variables && 'theme' in updateMutation.variables && (
                     <p className="text-sm text-destructive mt-1">{t('errors.saveFailed')}</p>
                   )}
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div>
+              <Card className="hover-lift">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <BookOpen className="size-5 text-muted-foreground" />
+                    <h3 className="font-semibold">{t('campaign.sourceBooks.title')}</h3>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-3">{t('campaign.sourceBooks.description')}</p>
+                  <div className="space-y-2">
+                    {SOURCE_BOOKS.map((book) => {
+                      const allowed = campaign.allowed_source_books;
+                      const isChecked = allowed.includes(book.id);
+                      const isLastChecked = isChecked && allowed.length === 1;
+                      const bookId = `source-book-${book.id}`;
+                      return (
+                        <div key={book.id} className="flex items-center gap-2">
+                          <Checkbox
+                            id={bookId}
+                            checked={isChecked}
+                            disabled={isLastChecked || updateMutation.isPending}
+                            onCheckedChange={(checked) => {
+                              const nextList: SourceBookId[] = checked
+                                ? [...allowed, book.id]
+                                : allowed.filter((id) => id !== book.id);
+                              updateMutation.mutate({ id: campaign.id, allowed_source_books: nextList });
+                            }}
+                          />
+                          <Label htmlFor={bookId} className="cursor-pointer">
+                            {tg(`sourceBooks.${book.id}`)}
+                          </Label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {campaign.allowed_source_books.length === 1 && (
+                    <p className="text-xs text-muted-foreground mt-2">{t('campaign.sourceBooks.lastBookWarning')}</p>
+                  )}
+                  {updateMutation.isError &&
+                    updateMutation.variables &&
+                    'allowed_source_books' in updateMutation.variables && (
+                      <p className="text-sm text-destructive mt-1">{t('errors.saveFailed')}</p>
+                    )}
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       </div>

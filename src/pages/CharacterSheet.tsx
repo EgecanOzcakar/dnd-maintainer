@@ -536,15 +536,13 @@ function CharacterSheetInner({
           />
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-4 items-start">
             <div className="space-y-4">
-              {abilities && (
-                <AbilityScoresPanel
-                  strip
-                  abilities={abilities}
-                  buildError={buildError}
-                  onSelectRollPreset={handleSelectRollPreset}
-                  checkMods={checkMods}
-                />
-              )}
+              <AbilityScoresPanel
+                strip
+                abilities={abilities}
+                buildError={buildError}
+                onSelectRollPreset={handleSelectRollPreset}
+                checkMods={checkMods}
+              />
               <VitalsBar
                 armorClass={armorClass}
                 initiative={resolved?.initiative ?? abilities?.dex.modifier ?? null}

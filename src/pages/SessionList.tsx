@@ -266,7 +266,7 @@ export default function SessionList() {
       </Dialog>
 
       {/* Main Content */}
-      <div className="max-w-4xl mx-auto px-8 py-12">
+      <div className="max-w-4xl mx-auto px-4 md:px-8 py-6">
         {isLoading ? (
           <div className="text-center py-12">
             <div className="inline-block animate-spin">
@@ -294,64 +294,37 @@ export default function SessionList() {
             )}
           </div>
         ) : (
-          <div className="space-y-0">
-            {/* Timeline */}
-            {filteredSessions.map((session, index) => (
-              <div key={session.id} className="relative">
-                {/* Timeline line */}
-                {index < filteredSessions.length - 1 && (
-                  <div className="absolute left-6 top-20 w-1 h-12 bg-linear-to-b from-primary/30 to-border/30" />
-                )}
-
-                {/* Session card */}
-                <Link
-                  to={`/campaign/${campaignSlug}/session/${session.slug}`}
-                  className="group flex gap-6 pb-8 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  {/* Timeline dot */}
-                  <div className="flex flex-col items-center pt-1">
-                    <div className="size-4 bg-amber-400 rounded-full ring-4 ring-background group-hover:scale-125 transition-transform" />
-                  </div>
-
-                  {/* Card */}
-                  <div className="flex-1 bg-card border border-border hover:border-ring rounded-lg p-6 transition-all group-hover:shadow-md">
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex-1">
-                        <div className="flex items-baseline gap-3 mb-1">
-                          <span className="text-sm font-semibold text-primary">
-                            {t('sessions.sessionLabel', { number: session.session_number })}
-                          </span>
-                          <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">
-                            {session.name}
-                          </h3>
-                        </div>
-                        <p className="text-sm text-muted-foreground flex items-center gap-2">
-                          <Calendar className="size-4" />
-                          {session.date ? formatDate(session.date) : t('sessions.noDate')}
-                        </p>
-                      </div>
-                      <ChevronRight className="size-5 text-muted-foreground/50 group-hover:text-primary transition-colors" />
-                    </div>
-
-                    {/* Summary preview */}
-                    {session.summary && (
-                      <p className="text-muted-foreground text-sm mb-4 line-clamp-2">{session.summary}</p>
-                    )}
-
-                    {/* Stats footer */}
-                    <div className="flex items-center gap-4 pt-4 border-t border-border">
-                      {session.experience_awarded > 0 && (
-                        <div className="flex items-center gap-2">
-                          <Zap className="size-4 text-primary" />
-                          <span className="text-muted-foreground text-sm">
-                            {t('sessions.xpAmount', { amount: session.experience_awarded })}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              </div>
+          <div className="space-y-2">
+            {filteredSessions.map((session) => (
+              <Link
+                key={session.id}
+                to={`/campaign/${campaignSlug}/session/${session.slug}`}
+                className="group flex items-center gap-4 bg-card border border-border hover:border-ring rounded-lg px-4 py-3 transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <span className="shrink-0 w-10 text-center text-2xl font-bold text-primary">
+                  <span className="sr-only">{t('sessions.sessionLabel', { number: session.session_number })}</span>
+                  <span aria-hidden>{session.session_number}</span>
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                    {session.name}
+                  </h3>
+                  {session.summary && <p className="truncate text-sm text-muted-foreground">{session.summary}</p>}
+                </div>
+                <div className="shrink-0 text-right text-sm text-muted-foreground">
+                  <p className="flex items-center justify-end gap-1.5">
+                    <Calendar className="size-3.5" />
+                    {session.date ? formatDate(session.date) : t('sessions.noDate')}
+                  </p>
+                  {session.experience_awarded > 0 && (
+                    <p className="flex items-center justify-end gap-1.5">
+                      <Zap className="size-3.5 text-primary" />
+                      {t('sessions.xpAmount', { amount: session.experience_awarded })}
+                    </p>
+                  )}
+                </div>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground/50 group-hover:text-primary transition-colors" />
+              </Link>
             ))}
           </div>
         )}

@@ -249,7 +249,7 @@ export default function DMControlPage() {
   const hasInitiatives = Object.keys(initiativesMap).length > 0;
 
   return (
-    <div className="max-w-6xl mx-auto p-8 space-y-8">
+    <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-4 md:space-y-6">
       {/* ── Page Header ────────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-card border border-primary/30 p-6 rounded-2xl shadow-sm">
         <div>
@@ -285,245 +285,6 @@ export default function DMControlPage() {
         </div>
       </div>
 
-      {/* ── Party Roster: add / remove NPC companions ──────────────────────── */}
-      <div className="bg-card border rounded-xl p-6 space-y-4">
-        <div className="flex items-center justify-between border-b pb-3">
-          <div className="flex items-center gap-2">
-            <Users className="size-5 text-purple-500" />
-            <h2 className="text-lg font-bold text-foreground">{tc('dmControl.rosterTitle')}</h2>
-          </div>
-          <span className="text-xs text-muted-foreground font-mono">
-            {tc('dmControl.rosterCount', { pcs: pcs.length, count: partyNpcIds.length })}
-          </span>
-        </div>
-
-        <p className="text-xs text-muted-foreground">{tc('dmControl.rosterHint')}</p>
-
-        {recruitableNpcs.length === 0 ? (
-          <div className="text-center py-6 text-muted-foreground text-sm">{tc('dmControl.noNpcs')}</div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {recruitableNpcs.map((npc) => {
-              const inParty = partyNpcIds.includes(npc.id);
-              return (
-                <div
-                  key={npc.id}
-                  className={`flex items-center justify-between gap-2 p-3 rounded-lg border ${
-                    inParty ? 'bg-purple-500/10 border-purple-500/30' : 'bg-muted/30'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="font-bold text-sm text-foreground truncate">{npc.name}</div>
-                    <div className="text-xs text-muted-foreground truncate">{classLine(npc)}</div>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={updatePartyNpcs.isPending}
-                    onClick={() => toggleNpcInParty(npc.id, !inParty)}
-                    className={`h-8 shrink-0 gap-1.5 text-xs ${
-                      inParty
-                        ? 'text-muted-foreground hover:text-destructive'
-                        : 'text-purple-500 border-purple-500/30 hover:bg-purple-500/10'
-                    }`}
-                  >
-                    {inParty ? (
-                      <>
-                        <UserMinus className="size-3.5" /> {tc('dmControl.remove')}
-                      </>
-                    ) : (
-                      <>
-                        <UserPlus className="size-3.5" /> {tc('dmControl.addToParty')}
-                      </>
-                    )}
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* ── DM Broadcast Scene: Common Image Displayer or Live Battle Map ──── */}
-      <div className="space-y-3">
-        <div className="flex justify-end">
-          <DisplayModeToggle campaignId={targetCampaignId} />
-        </div>
-        {battleMapState?.displayMode === 'map' ? (
-          <BattleMapView campaignId={targetCampaignId} />
-        ) : (
-          <CommonImageDisplayer campaignId={targetCampaignId} />
-        )}
-      </div>
-
-      {/* ── Party Perception, Wisdom & Intelligence Checks Console ──────────── */}
-      <div className="bg-card border rounded-xl p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
-          <div>
-            <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Eye className="size-5 text-sky-500" />
-              <span>{tc('dmControl.checksTitle')}</span>
-            </h2>
-            <p className="text-xs text-muted-foreground mt-1">{tc('dmControl.checksHint')}</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => handleBatchRollCheck('perception')}
-              className="gap-1.5 text-xs text-sky-500 border-sky-500/30 hover:bg-sky-500/10"
-            >
-              <Eye className="size-3.5" /> {tc('dmControl.rollPerception')}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => handleBatchRollCheck('wisdom')}
-              className="gap-1.5 text-xs text-purple-500 border-purple-500/30 hover:bg-purple-500/10"
-            >
-              <Brain className="size-3.5" /> {tc('dmControl.rollWisdom')}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => handleBatchRollCheck('intelligence')}
-              className="gap-1.5 text-xs text-amber-500 border-amber-500/30 hover:bg-amber-500/10"
-            >
-              <BookOpen className="size-3.5" /> {tc('dmControl.rollIntelligence')}
-            </Button>
-          </div>
-        </div>
-
-        {pcs.length === 0 ? (
-          <div className="text-center py-6 text-muted-foreground text-sm">{tc('dmControl.noCharacters')}</div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {pcs.map((pc) => {
-              const stat = partyStats[pc.id] || {
-                wisScore: 10,
-                wisMod: 0,
-                intScore: 10,
-                intMod: 0,
-                initiativeBonus: 0,
-                perceptionBonus: 0,
-                passivePerception: 10,
-                passiveWisdom: 10,
-                passiveIntelligence: 10,
-                perceptionProficient: false,
-                perceptionExpertise: false,
-              };
-
-              const perceptionModStr =
-                stat.perceptionBonus >= 0 ? `+${stat.perceptionBonus}` : `${stat.perceptionBonus}`;
-              const wisModStr = stat.wisMod >= 0 ? `+${stat.wisMod}` : `${stat.wisMod}`;
-              const intModStr = stat.intMod >= 0 ? `+${stat.intMod}` : `${stat.intMod}`;
-
-              return (
-                <div key={pc.id} className="p-4 rounded-xl border bg-muted/20 space-y-4 shadow-sm">
-                  {/* PC Header */}
-                  <div className="flex items-center justify-between border-b pb-2">
-                    <div>
-                      <div className="font-bold text-sm text-foreground">{pc.name}</div>
-                      <div className="text-xs text-muted-foreground">{classLine(pc)}</div>
-                    </div>
-                    {stat.perceptionExpertise ? (
-                      <Badge variant="outline" className="text-[10px] text-sky-500 border-sky-500/30 bg-sky-500/10">
-                        {tc('dmControl.expertise')}
-                      </Badge>
-                    ) : stat.perceptionProficient ? (
-                      <Badge
-                        variant="outline"
-                        className="text-[10px] text-emerald-500 border-emerald-500/30 bg-emerald-500/10"
-                      >
-                        {tc('dmControl.proficient')}
-                      </Badge>
-                    ) : null}
-                  </div>
-
-                  {/* 3 Checks Grid */}
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    {/* Perception Box */}
-                    <div className="p-2 rounded-lg bg-sky-500/10 border border-sky-500/20 space-y-1">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center justify-center gap-1">
-                        <Eye className="size-3" /> {tc('dmControl.perc')}
-                      </div>
-                      <div
-                        className="text-lg font-black font-mono text-sky-600 dark:text-sky-400"
-                        title={tc('dmControl.passivePerception')}
-                      >
-                        {stat.passivePerception}
-                      </div>
-                      <div className="text-[10px] font-mono text-muted-foreground">
-                        {tc('dmControl.mod')} <span className="font-bold text-foreground">{perceptionModStr}</span>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleRollCheckForPC(pc, 'perception', stat.perceptionBonus)}
-                        className="h-6 w-full text-[10px] px-1 gap-1 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20"
-                      >
-                        <Dices className="size-2.5" /> {tc('dmControl.roll')}
-                      </Button>
-                    </div>
-
-                    {/* Wisdom Box */}
-                    <div className="p-2 rounded-lg bg-purple-500/10 border border-purple-500/20 space-y-1">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center justify-center gap-1">
-                        <Brain className="size-3" /> {tc('dmControl.wis')}
-                      </div>
-                      <div
-                        className="text-lg font-black font-mono text-purple-600 dark:text-purple-400"
-                        title={tc('dmControl.passiveWisdom')}
-                      >
-                        {stat.passiveWisdom}
-                      </div>
-                      <div className="text-[10px] font-mono text-muted-foreground">
-                        {tc('dmControl.mod')} <span className="font-bold text-foreground">{wisModStr}</span> (
-                        {stat.wisScore})
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleRollCheckForPC(pc, 'wisdom', stat.wisMod)}
-                        className="h-6 w-full text-[10px] px-1 gap-1 text-purple-600 dark:text-purple-400 hover:bg-purple-500/20"
-                      >
-                        <Dices className="size-2.5" /> {tc('dmControl.roll')}
-                      </Button>
-                    </div>
-
-                    {/* Intelligence Box */}
-                    <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 space-y-1">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center justify-center gap-1">
-                        <BookOpen className="size-3" /> {tc('dmControl.int')}
-                      </div>
-                      <div
-                        className="text-lg font-black font-mono text-amber-600 dark:text-amber-400"
-                        title={tc('dmControl.passiveIntelligence')}
-                      >
-                        {stat.passiveIntelligence}
-                      </div>
-                      <div className="text-[10px] font-mono text-muted-foreground">
-                        {tc('dmControl.mod')} <span className="font-bold text-foreground">{intModStr}</span> (
-                        {stat.intScore})
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleRollCheckForPC(pc, 'intelligence', stat.intMod)}
-                        className="h-6 w-full text-[10px] px-1 gap-1 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20"
-                      >
-                        <Dices className="size-2.5" /> {tc('dmControl.roll')}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
       {/* ── Party HP & Status Management Section ────────────────────────────── */}
       <div className="bg-card border rounded-xl p-6 space-y-6">
         <div className="flex items-center justify-between border-b pb-3">
@@ -539,7 +300,7 @@ export default function DMControlPage() {
         {pcs.length === 0 ? (
           <div className="text-center py-6 text-muted-foreground text-sm">{tc('dmControl.noCharacters')}</div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {pcs.map((pc) => {
               const maxHp = pc.hit_points_max;
               const lastRoll = lastRollsMap[pc.id];
@@ -764,6 +525,174 @@ export default function DMControlPage() {
         )}
       </div>
 
+      {/* ── Party Perception, Wisdom & Intelligence Checks Console ──────────── */}
+      <div className="bg-card border rounded-xl p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
+          <div>
+            <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+              <Eye className="size-5 text-sky-500" />
+              <span>{tc('dmControl.checksTitle')}</span>
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">{tc('dmControl.checksHint')}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleBatchRollCheck('perception')}
+              className="gap-1.5 text-xs text-sky-500 border-sky-500/30 hover:bg-sky-500/10"
+            >
+              <Eye className="size-3.5" /> {tc('dmControl.rollPerception')}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleBatchRollCheck('wisdom')}
+              className="gap-1.5 text-xs text-purple-500 border-purple-500/30 hover:bg-purple-500/10"
+            >
+              <Brain className="size-3.5" /> {tc('dmControl.rollWisdom')}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleBatchRollCheck('intelligence')}
+              className="gap-1.5 text-xs text-amber-500 border-amber-500/30 hover:bg-amber-500/10"
+            >
+              <BookOpen className="size-3.5" /> {tc('dmControl.rollIntelligence')}
+            </Button>
+          </div>
+        </div>
+
+        {pcs.length === 0 ? (
+          <div className="text-center py-6 text-muted-foreground text-sm">{tc('dmControl.noCharacters')}</div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {pcs.map((pc) => {
+              const stat = partyStats[pc.id] || {
+                wisScore: 10,
+                wisMod: 0,
+                intScore: 10,
+                intMod: 0,
+                initiativeBonus: 0,
+                perceptionBonus: 0,
+                passivePerception: 10,
+                passiveWisdom: 10,
+                passiveIntelligence: 10,
+                perceptionProficient: false,
+                perceptionExpertise: false,
+              };
+
+              const perceptionModStr =
+                stat.perceptionBonus >= 0 ? `+${stat.perceptionBonus}` : `${stat.perceptionBonus}`;
+              const wisModStr = stat.wisMod >= 0 ? `+${stat.wisMod}` : `${stat.wisMod}`;
+              const intModStr = stat.intMod >= 0 ? `+${stat.intMod}` : `${stat.intMod}`;
+
+              return (
+                <div key={pc.id} className="p-4 rounded-xl border bg-muted/20 space-y-4 shadow-sm">
+                  {/* PC Header */}
+                  <div className="flex items-center justify-between border-b pb-2">
+                    <div>
+                      <div className="font-bold text-sm text-foreground">{pc.name}</div>
+                      <div className="text-xs text-muted-foreground">{classLine(pc)}</div>
+                    </div>
+                    {stat.perceptionExpertise ? (
+                      <Badge variant="outline" className="text-[10px] text-sky-500 border-sky-500/30 bg-sky-500/10">
+                        {tc('dmControl.expertise')}
+                      </Badge>
+                    ) : stat.perceptionProficient ? (
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] text-emerald-500 border-emerald-500/30 bg-emerald-500/10"
+                      >
+                        {tc('dmControl.proficient')}
+                      </Badge>
+                    ) : null}
+                  </div>
+
+                  {/* 3 Checks Grid */}
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    {/* Perception Box */}
+                    <div className="p-2 rounded-lg bg-sky-500/10 border border-sky-500/20 space-y-1">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center justify-center gap-1">
+                        <Eye className="size-3" /> {tc('dmControl.perc')}
+                      </div>
+                      <div
+                        className="text-lg font-black font-mono text-sky-600 dark:text-sky-400"
+                        title={tc('dmControl.passivePerception')}
+                      >
+                        {stat.passivePerception}
+                      </div>
+                      <div className="text-[10px] font-mono text-muted-foreground">
+                        {tc('dmControl.mod')} <span className="font-bold text-foreground">{perceptionModStr}</span>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleRollCheckForPC(pc, 'perception', stat.perceptionBonus)}
+                        className="h-6 w-full text-[10px] px-1 gap-1 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20"
+                      >
+                        <Dices className="size-2.5" /> {tc('dmControl.roll')}
+                      </Button>
+                    </div>
+
+                    {/* Wisdom Box */}
+                    <div className="p-2 rounded-lg bg-purple-500/10 border border-purple-500/20 space-y-1">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center justify-center gap-1">
+                        <Brain className="size-3" /> {tc('dmControl.wis')}
+                      </div>
+                      <div
+                        className="text-lg font-black font-mono text-purple-600 dark:text-purple-400"
+                        title={tc('dmControl.passiveWisdom')}
+                      >
+                        {stat.passiveWisdom}
+                      </div>
+                      <div className="text-[10px] font-mono text-muted-foreground">
+                        {tc('dmControl.mod')} <span className="font-bold text-foreground">{wisModStr}</span> (
+                        {stat.wisScore})
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleRollCheckForPC(pc, 'wisdom', stat.wisMod)}
+                        className="h-6 w-full text-[10px] px-1 gap-1 text-purple-600 dark:text-purple-400 hover:bg-purple-500/20"
+                      >
+                        <Dices className="size-2.5" /> {tc('dmControl.roll')}
+                      </Button>
+                    </div>
+
+                    {/* Intelligence Box */}
+                    <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 space-y-1">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center justify-center gap-1">
+                        <BookOpen className="size-3" /> {tc('dmControl.int')}
+                      </div>
+                      <div
+                        className="text-lg font-black font-mono text-amber-600 dark:text-amber-400"
+                        title={tc('dmControl.passiveIntelligence')}
+                      >
+                        {stat.passiveIntelligence}
+                      </div>
+                      <div className="text-[10px] font-mono text-muted-foreground">
+                        {tc('dmControl.mod')} <span className="font-bold text-foreground">{intModStr}</span> (
+                        {stat.intScore})
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleRollCheckForPC(pc, 'intelligence', stat.intMod)}
+                        className="h-6 w-full text-[10px] px-1 gap-1 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20"
+                      >
+                        <Dices className="size-2.5" /> {tc('dmControl.roll')}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
       {/* ── Generic DM Dice Roller ─────────────────────────────────────────── */}
       <div className="bg-card border rounded-xl p-6 space-y-6">
         <div className="border-b pb-3">
@@ -851,6 +780,76 @@ export default function DMControlPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {/* ── Party Roster: add / remove NPC companions ──────────────────────── */}
+      <div className="bg-card border rounded-xl p-6 space-y-4">
+        <div className="flex items-center justify-between border-b pb-3">
+          <div className="flex items-center gap-2">
+            <Users className="size-5 text-purple-500" />
+            <h2 className="text-lg font-bold text-foreground">{tc('dmControl.rosterTitle')}</h2>
+          </div>
+          <span className="text-xs text-muted-foreground font-mono">
+            {tc('dmControl.rosterCount', { pcs: pcs.length, count: partyNpcIds.length })}
+          </span>
+        </div>
+
+        <p className="text-xs text-muted-foreground">{tc('dmControl.rosterHint')}</p>
+
+        {recruitableNpcs.length === 0 ? (
+          <div className="text-center py-6 text-muted-foreground text-sm">{tc('dmControl.noNpcs')}</div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {recruitableNpcs.map((npc) => {
+              const inParty = partyNpcIds.includes(npc.id);
+              return (
+                <div
+                  key={npc.id}
+                  className={`flex items-center justify-between gap-2 p-3 rounded-lg border ${
+                    inParty ? 'bg-purple-500/10 border-purple-500/30' : 'bg-muted/30'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm text-foreground truncate">{npc.name}</div>
+                    <div className="text-xs text-muted-foreground truncate">{classLine(npc)}</div>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={updatePartyNpcs.isPending}
+                    onClick={() => toggleNpcInParty(npc.id, !inParty)}
+                    className={`h-8 shrink-0 gap-1.5 text-xs ${
+                      inParty
+                        ? 'text-muted-foreground hover:text-destructive'
+                        : 'text-purple-500 border-purple-500/30 hover:bg-purple-500/10'
+                    }`}
+                  >
+                    {inParty ? (
+                      <>
+                        <UserMinus className="size-3.5" /> {tc('dmControl.remove')}
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="size-3.5" /> {tc('dmControl.addToParty')}
+                      </>
+                    )}
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* ── DM Broadcast Scene: Common Image Displayer or Live Battle Map ──── */}
+      <div className="space-y-3">
+        <div className="flex justify-end">
+          <DisplayModeToggle campaignId={targetCampaignId} />
+        </div>
+        {battleMapState?.displayMode === 'map' ? (
+          <BattleMapView campaignId={targetCampaignId} />
+        ) : (
+          <CommonImageDisplayer campaignId={targetCampaignId} />
+        )}
+      </div>
     </div>
   );
 }

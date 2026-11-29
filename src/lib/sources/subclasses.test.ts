@@ -2591,7 +2591,7 @@ describe('getSubclassSource — Abjurer', () => {
     const source = getSubclassSource('abjurer');
     const level3 = source?.features.find((f) => f.classLevel === 3);
     expect(level3).toBeDefined();
-    expect(level3?.grants).toHaveLength(2);
+    expect(level3?.grants).toHaveLength(3);
     expect(level3?.grants).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

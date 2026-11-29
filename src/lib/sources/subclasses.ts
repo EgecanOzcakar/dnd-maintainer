@@ -2308,6 +2308,12 @@ export const SUBCLASS_SOURCES: Record<SubclassId, SubclassSource> = {
           // Arcane Ward: casting a L1+ Abjuration spell creates or repairs a ward with HP = 2× Wizard level + INT mod;
           // ward absorbs damage; casting more Abjuration spells (L1+) repairs the ward
           { type: 'feature', feature: { id: 'abjurer-arcane-ward' } },
+          {
+            type: 'resource-pool',
+            poolId: 'arcane-ward',
+            max: { mode: 'class-level-plus', classId: 'wizard', offset: 0, perLevel: 2, addAbility: 'int' },
+            regen: 'long-rest',
+          },
         ],
       },
       {

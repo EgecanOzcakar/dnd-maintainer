@@ -4027,6 +4027,10 @@
     "mystic-arcanum-9": {
       "name": "Mystic Arcanum (level 9)",
       "description": "Cast your level 9 arcanum once without a spell slot. Regained on a Long Rest."
+    },
+    "arcane-ward": {
+      "name": "Arcane Ward",
+      "description": "The ward's Hit Points: 2 × your Wizard level + your Intelligence modifier. Spend them as the ward absorbs damage; casting a level 1+ Abjuration spell restores twice the slot's level."
     }
   },
   "spells": {

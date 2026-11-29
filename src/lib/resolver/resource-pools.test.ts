@@ -36,6 +36,26 @@ describe('resolveResourcePools', () => {
     expect(pools[0]).toMatchObject({ poolId: 'focus-points', max: 5, regen: 'short-rest' });
   });
 
+  it('class-level-plus multiplies the level and adds an ability modifier (Arcane Ward)', () => {
+    const bundles: GrantBundle[] = Array.from({ length: 6 }, (_, i) => ({
+      source: { origin: 'class', id: 'wizard', level: i + 1 },
+      grants:
+        i === 2
+          ? [
+              {
+                type: 'resource-pool',
+                poolId: 'arcane-ward',
+                max: { mode: 'class-level-plus', classId: 'wizard', offset: 0, perLevel: 2, addAbility: 'int' },
+                regen: 'long-rest',
+              },
+            ]
+          : [],
+    }));
+    const mod = (modifier: number) => ({ modifier });
+    const abilities = { str: mod(0), dex: mod(0), con: mod(0), int: mod(3), wis: mod(0), cha: mod(0) };
+    expect(resolveResourcePools(bundles, abilities)[0].max).toBe(15);
+  });
+
   it('lets a later grant of the same pool replace the earlier one', () => {
     const grant = (regen: 'long-rest' | 'short-rest') =>
       ({ type: 'resource-pool', poolId: 'bardic-inspiration', max: { mode: 'fixed', value: 3 }, regen }) as const;

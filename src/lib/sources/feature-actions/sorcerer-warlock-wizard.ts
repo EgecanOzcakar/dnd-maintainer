@@ -95,8 +95,8 @@ export const SORCERER_WARLOCK_WIZARD_ACTIONS: Readonly<Record<string, FeatureAct
   'wizard-arcane-recovery': { activation: 'special', poolId: 'arcane-recovery' },
 
   // Abjurer
-  'abjurer-arcane-ward': { activation: 'special' },
-  'abjurer-projected-ward': { activation: 'reaction' },
+  'abjurer-arcane-ward': { activation: 'special', poolId: 'arcane-ward' },
+  'abjurer-projected-ward': { activation: 'reaction', poolId: 'arcane-ward' },
 
   // Diviner
   'diviner-portent': { activation: 'special', poolId: 'portent' },

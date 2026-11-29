@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePartyState } from '@/hooks/usePartyState';
 import { usePartyInitiatives } from '@/hooks/usePartyInitiatives';
@@ -8,6 +8,8 @@ import { selectPartyMembers } from '@/lib/party';
 import { ChevronDown, Swords, Shield, Heart, Dices } from 'lucide-react';
 import { useClassLabel } from '@/hooks/useClassLabel';
 import { Badge } from '@/components/ui/badge';
+
+const STORAGE_KEY = 'dnd_party_bar_open';
 
 interface FloatingPartyBarProps {
   campaignId: string;
@@ -21,13 +23,46 @@ export function FloatingPartyBar({ campaignId, currentCharacterId }: FloatingPar
   const { data: partyNpcIds = [] } = usePartyNpcs(campaignId);
   const { data: characters = [] } = useCharacters(campaignId);
   const classLabel = useClassLabel();
-  // On phones the bar is a one-line header until opened, so it doesn't eat the screen; desktop always shows it.
-  const [open, setOpen] = useState(false);
+  // null = the viewer hasn't chosen: a one-line header on phones, expanded on desktop.
+  const [choice, setChoice] = useState<boolean | null>(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      return stored === null ? null : stored === '1';
+    } catch {
+      return null;
+    }
+  });
+  const isDesktop = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 768px)').matches : true;
+  const open = choice ?? isDesktop;
+  const toggle = () => {
+    setChoice(!open);
+    try {
+      localStorage.setItem(STORAGE_KEY, open ? '0' : '1');
+    } catch {
+      // best-effort persistence only
+    }
+  };
 
   // Player Characters plus any NPC the DM has added to the party.
   const pcs = selectPartyMembers(characters, partyNpcIds);
 
-  if (pcs.length === 0) return null;
+  const hasParty = pcs.length > 0;
+
+  // Sticky elements further down the page (the sheet's tab bar) sit below the bar via this variable.
+  const barRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => root.style.setProperty('--party-bar-h', `${el.offsetHeight}px`));
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--party-bar-h');
+    };
+  }, [hasParty]);
+
+  if (!hasParty) return null;
 
   const initiativesMap = partyInitState?.initiatives ?? partyState?.initiatives ?? {};
   const hpMap = partyState?.hp ?? {};
@@ -61,20 +96,23 @@ export function FloatingPartyBar({ campaignId, currentCharacterId }: FloatingPar
   });
 
   return (
-    <div className="sticky top-14 md:top-0 z-20 bg-background/95 backdrop-blur-md border-b border-border/80 px-4 py-2.5 shadow-sm transition-all">
+    <div
+      ref={barRef}
+      className="sticky top-14 md:top-0 z-20 bg-background/95 backdrop-blur-md border-b border-border/80 px-4 py-2 shadow-sm transition-all"
+    >
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-stretch justify-between gap-3">
         {/* Left Title Label - Fixed Width to Keep Grid Vertical Start Aligned */}
-        <div className="flex items-center gap-2 shrink-0 md:w-32 md:pt-1">
+        <div className="flex items-center gap-2 shrink-0 whitespace-nowrap md:w-40">
           <Swords className="size-4 text-primary" />
           <span className="text-xs font-extrabold uppercase tracking-wider text-foreground">
             {tc('partyTracker.barTitle')}
           </span>
           <button
             type="button"
-            onClick={() => setOpen((v) => !v)}
+            onClick={toggle}
             aria-expanded={open}
             aria-label={tc('partyTracker.toggle')}
-            className="md:hidden ml-auto -my-2 p-3"
+            className="ml-auto md:ml-0 -my-2 p-3 md:p-1 text-muted-foreground hover:text-foreground"
           >
             <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
@@ -82,7 +120,7 @@ export function FloatingPartyBar({ campaignId, currentCharacterId }: FloatingPar
 
         {/* Strictly Aligned 6-Column Grid Layout */}
         <div
-          className={`${open ? 'grid' : 'hidden'} md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 grid-flow-row auto-cols-fr gap-2 w-full min-w-0 flex-1`}
+          className={`${choice === null ? 'hidden md:grid' : open ? 'grid' : 'hidden'} grid-cols-2 sm:grid-cols-3 md:grid-cols-6 grid-flow-row auto-cols-fr gap-2 w-full min-w-0 flex-1`}
         >
           {pcList.map(({ pc, initiative, currentHp, maxHp, lastRoll, conditions, isCurrent }) => {
             const hasConditions = conditions.length > 0;
@@ -91,7 +129,7 @@ export function FloatingPartyBar({ campaignId, currentCharacterId }: FloatingPar
             return (
               <div
                 key={pc.id}
-                className={`p-2 rounded-lg border text-xs flex flex-col justify-between gap-2 w-full min-w-0 transition-all ${
+                className={`px-2 py-1.5 rounded-lg border text-xs flex flex-col gap-1 w-full min-w-0 transition-all ${
                   isCurrent
                     ? 'bg-primary/10 border-primary font-semibold ring-1 ring-primary/40'
                     : 'bg-card/80 border-border hover:bg-muted/50'
@@ -122,77 +160,60 @@ export function FloatingPartyBar({ campaignId, currentCharacterId }: FloatingPar
                   </div>
                 </div>
 
-                {/* Vertical Stat Group with Uniform Alignments */}
-                <div className="flex flex-col gap-1 font-mono text-[11px] w-full">
-                  {/* Initiative & AC Row */}
-                  <div className="grid grid-cols-2 gap-1 w-full">
-                    <div
-                      className="flex items-center justify-center gap-1 px-1 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 w-full"
-                      title={tc('partyTracker.initiativeScore')}
-                    >
-                      <span className="text-[9px] uppercase font-sans font-bold text-muted-foreground">
-                        {tc('partyTracker.init')}
-                      </span>
-                      <span className="font-black text-xs">{initiative !== null ? initiative : '--'}</span>
-                    </div>
+                {/* One line of stats; a last roll and conditions only take space when there are any */}
+                <div className="flex flex-wrap items-center gap-1 font-mono text-[11px] w-full">
+                  <span
+                    className="flex items-center gap-1 px-1 py-0.5 rounded bg-primary/10 text-primary border border-primary/20"
+                    title={tc('partyTracker.initiativeScore')}
+                  >
+                    <span className="text-[9px] uppercase font-sans font-bold text-muted-foreground">
+                      {tc('partyTracker.init')}
+                    </span>
+                    <span className="font-black text-xs">{initiative !== null ? initiative : '--'}</span>
+                  </span>
 
-                    <div
-                      className={`flex items-center justify-center gap-1 px-1 py-0.5 rounded bg-muted/60 text-muted-foreground w-full ${
-                        pc.armor_class == null ? 'opacity-0' : ''
-                      }`}
+                  {pc.armor_class != null && (
+                    <span
+                      className="flex items-center gap-1 px-1 py-0.5 rounded bg-muted/60 text-muted-foreground"
                       title={tc('partyTracker.armorClass')}
                     >
                       <Shield className="size-3 text-sky-500 shrink-0" />
-                      <span className="font-bold">{pc.armor_class ?? '--'}</span>
-                    </div>
-                  </div>
+                      <span className="font-bold">{pc.armor_class}</span>
+                    </span>
+                  )}
 
-                  {/* Hit Points Row */}
-                  <div
-                    className={`flex items-center justify-center gap-1 px-1.5 py-0.5 rounded border w-full ${
-                      maxHp == null
-                        ? 'opacity-0'
-                        : isLowHp
+                  {maxHp != null && (
+                    <span
+                      className={`flex items-center gap-1 px-1 py-0.5 rounded border ${
+                        isLowHp
                           ? 'bg-rose-500/10 text-rose-600 border-rose-500/30'
                           : 'bg-muted/60 text-muted-foreground border-transparent'
-                    }`}
-                    title={tc('partyTracker.hitPoints')}
-                  >
-                    <Heart
-                      className={`size-3 ${isLowHp ? 'text-rose-600 fill-rose-600' : 'text-rose-500 fill-rose-500/20'} shrink-0`}
-                    />
-                    <span className="font-bold text-[10px]">
-                      {maxHp != null ? tc('partyTracker.hpValue', { current: currentHp ?? maxHp, max: maxHp }) : '--'}
-                    </span>
-                  </div>
-
-                  {/* Last Roll Row */}
-                  <div
-                    className={`flex items-center justify-between gap-1 px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 w-full ${
-                      !lastRoll ? 'opacity-0' : ''
-                    }`}
-                    title={
-                      lastRoll
-                        ? tc('partyTracker.lastRoll', {
-                            formula: lastRoll.formula,
-                            total: lastRoll.total,
-                            rolls: lastRoll.rolls.join(', '),
-                          })
-                        : ''
-                    }
-                  >
-                    <div className="flex items-center gap-1 truncate min-w-0">
-                      <Dices className="size-3 text-indigo-500 shrink-0" />
-                      <span className="text-[9px] font-sans text-muted-foreground font-bold truncate">
-                        {lastRoll?.formula ?? '--'}
+                      }`}
+                      title={tc('partyTracker.hitPoints')}
+                    >
+                      <Heart
+                        className={`size-3 ${isLowHp ? 'text-rose-600 fill-rose-600' : 'text-rose-500 fill-rose-500/20'} shrink-0`}
+                      />
+                      <span className="font-bold text-[10px]">
+                        {tc('partyTracker.hpValue', { current: currentHp ?? maxHp, max: maxHp })}
                       </span>
-                    </div>
-                    <span className="font-black text-xs shrink-0">{lastRoll?.total ?? '--'}</span>
-                  </div>
-                </div>
+                    </span>
+                  )}
 
-                {/* Status Conditions */}
-                <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-border/50 min-h-[22px] w-full">
+                  {lastRoll && (
+                    <span
+                      className="flex items-center gap-1 px-1 py-0.5 rounded bg-indigo-500/10 text-indigo-500 border border-indigo-500/20"
+                      title={tc('partyTracker.lastRoll', {
+                        formula: lastRoll.formula,
+                        total: lastRoll.total,
+                        rolls: lastRoll.rolls.join(', '),
+                      })}
+                    >
+                      <Dices className="size-3 shrink-0" />
+                      <span className="font-black text-xs">{lastRoll.total}</span>
+                    </span>
+                  )}
+
                   {hasConditions &&
                     conditions.map((cond) => (
                       <Badge key={cond} variant="destructive" className="text-[8px] py-0 px-1 capitalize leading-tight">

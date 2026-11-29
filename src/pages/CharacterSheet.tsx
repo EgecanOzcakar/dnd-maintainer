@@ -380,6 +380,7 @@ function CharacterSheetInner({
   const handleShortRest = () => {
     if (!resolved) return;
     handleUpdate(buildRestUpdate('short', character, resolved));
+    toast.success(tc('characterSheet.actions.shortRestDone'));
   };
 
   const handleLongRest = () => {
@@ -393,6 +394,7 @@ function CharacterSheetInner({
       // Human Resourceful: Heroic Inspiration after every Long Rest.
       ...(resolved.features.some((f) => f.feature.id === 'human-resourceful') ? { heroic_inspiration: true } : {}),
     });
+    toast.success(tc('characterSheet.actions.longRestDone'));
   };
 
   const handleArchive = () => {
@@ -573,7 +575,7 @@ function CharacterSheetInner({
         </div>
 
         {/* Tab bar: sticks below the mobile top bar (h-14) / to the top on desktop */}
-        <div className="sticky top-14 md:top-0 z-20 flex gap-1 mb-4 md:mb-6 p-1 bg-muted/95 backdrop-blur rounded-xl border border-border w-fit max-w-full overflow-x-auto">
+        <div className="sticky top-[calc(3.5rem+var(--party-bar-h,0px))] md:top-[var(--party-bar-h,0px)] z-10 flex gap-1 mb-4 md:mb-6 p-1 bg-muted/95 backdrop-blur rounded-xl border border-border w-fit max-w-full overflow-x-auto">
           {SHEET_TABS.filter((tab) => tab !== 'spells' || hasSpells).map((tab) => (
             <button
               key={tab}
@@ -660,7 +662,7 @@ function CharacterSheetInner({
         ) : activeTab === 'spells' ? (
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4 md:gap-6 mb-6 items-start">
             {resolved && (
-              <div className="space-y-4 md:space-y-6 lg:sticky lg:top-20">
+              <div className="space-y-4 md:space-y-6 lg:sticky lg:top-[calc(5rem+var(--party-bar-h,0px))]">
                 <SpellSlotsPanel resolved={resolved} character={character} onUpdate={handleUpdate} />
                 <MetamagicPanel resolved={resolved} character={character} onUpdate={handleUpdate} />
                 {(classLevels.wizard ?? 0) > 0 &&

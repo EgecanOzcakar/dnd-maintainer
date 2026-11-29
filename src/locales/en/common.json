@@ -856,7 +856,9 @@
       "cloneTitle": "Clone Character",
       "cloneNameLabel": "New character name",
       "copyOfName": "Copy of {{name}}",
-      "cloneSuccess": "Character cloned: {{name}}"
+      "cloneSuccess": "Character cloned: {{name}}",
+      "shortRestDone": "Short Rest taken: short-rest resources restored",
+      "longRestDone": "Long Rest taken: hit points, spell slots and resources restored"
     },
     "status": {
       "heroicInspiration": "Heroic Inspiration",

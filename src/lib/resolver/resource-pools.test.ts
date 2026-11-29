@@ -56,6 +56,21 @@ describe('resolveResourcePools', () => {
     expect(resolveResourcePools(bundles, abilities)[0].max).toBe(15);
   });
 
+  it('does not count a bundle expanded from a class level (a chosen fighting style) as another level', () => {
+    const bundles: GrantBundle[] = [
+      ...classBundles('monk', 5, [
+        {
+          type: 'resource-pool',
+          poolId: 'focus-points',
+          max: { mode: 'class-level', classId: 'monk' },
+          regen: 'short-rest',
+        },
+      ]),
+      { source: { origin: 'class', id: 'monk', level: 1 }, grants: [] },
+    ];
+    expect(resolveResourcePools(bundles)[0].max).toBe(5);
+  });
+
   it('lets a later grant of the same pool replace the earlier one', () => {
     const grant = (regen: 'long-rest' | 'short-rest') =>
       ({ type: 'resource-pool', poolId: 'bardic-inspiration', max: { mode: 'fixed', value: 3 }, regen }) as const;

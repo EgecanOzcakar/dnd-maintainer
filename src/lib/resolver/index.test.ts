@@ -267,6 +267,17 @@ describe('Human Fighter L1 integration', () => {
     expect(result.hitDie[0].count).toBe(1);
   });
 
+  it('has one hit die per class level', () => {
+    const levels = Array.from({ length: 5 }, (_, i) => ({
+      classId: 'fighter' as const,
+      classLevel: i + 1,
+      hpRoll: null,
+    }));
+    const build = { ...humanFighterBuild, levels };
+    const result = resolveCharacter({ ...input, level: 5, bundles: collectBundles(build).bundles, levels });
+    expect(result.hitDie).toEqual([{ die: 10, count: 5 }]);
+  });
+
   it('initiative is DEX modifier (1) plus the proficiency bonus (2) from the Alert feat', () => {
     const result = resolveCharacter(input);
     expect(result.initiative).toBe(3);

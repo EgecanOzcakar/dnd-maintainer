@@ -526,7 +526,7 @@ export default function DMControlPage() {
       </div>
 
       {/* ── Party Perception, Wisdom & Intelligence Checks Console ──────────── */}
-      <div className="bg-card border rounded-xl p-6 space-y-6">
+      <div className="bg-card border rounded-xl p-6 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
           <div>
             <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
@@ -567,128 +567,112 @@ export default function DMControlPage() {
         {pcs.length === 0 ? (
           <div className="text-center py-6 text-muted-foreground text-sm">{tc('dmControl.noCharacters')}</div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {pcs.map((pc) => {
-              const stat = partyStats[pc.id] || {
-                wisScore: 10,
-                wisMod: 0,
-                intScore: 10,
-                intMod: 0,
-                initiativeBonus: 0,
-                perceptionBonus: 0,
-                passivePerception: 10,
-                passiveWisdom: 10,
-                passiveIntelligence: 10,
-                perceptionProficient: false,
-                perceptionExpertise: false,
-              };
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-left text-[10px] font-bold uppercase tracking-wider">
+                  <th scope="col" className="py-2 pr-3 text-muted-foreground">
+                    {tc('dmControl.character')}
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-2 py-2 text-sky-600 dark:text-sky-400"
+                    title={tc('dmControl.passivePerception')}
+                  >
+                    <Eye className="inline size-3" /> {tc('dmControl.perc')}
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-2 py-2 text-purple-600 dark:text-purple-400"
+                    title={tc('dmControl.passiveWisdom')}
+                  >
+                    <Brain className="inline size-3" /> {tc('dmControl.wis')}
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-2 py-2 text-amber-600 dark:text-amber-400"
+                    title={tc('dmControl.passiveIntelligence')}
+                  >
+                    <BookOpen className="inline size-3" /> {tc('dmControl.int')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {pcs.map((pc) => {
+                  const stat = partyStats[pc.id] || {
+                    wisScore: 10,
+                    wisMod: 0,
+                    intScore: 10,
+                    intMod: 0,
+                    initiativeBonus: 0,
+                    perceptionBonus: 0,
+                    passivePerception: 10,
+                    passiveWisdom: 10,
+                    passiveIntelligence: 10,
+                    perceptionProficient: false,
+                    perceptionExpertise: false,
+                  };
+                  const checks = [
+                    [
+                      'perception',
+                      tc('dmControl.perc'),
+                      stat.passivePerception,
+                      stat.perceptionBonus,
+                      'text-sky-600 dark:text-sky-400',
+                    ],
+                    [
+                      'wisdom',
+                      tc('dmControl.wis'),
+                      stat.passiveWisdom,
+                      stat.wisMod,
+                      'text-purple-600 dark:text-purple-400',
+                    ],
+                    [
+                      'intelligence',
+                      tc('dmControl.int'),
+                      stat.passiveIntelligence,
+                      stat.intMod,
+                      'text-amber-600 dark:text-amber-400',
+                    ],
+                  ] as const;
 
-              const perceptionModStr =
-                stat.perceptionBonus >= 0 ? `+${stat.perceptionBonus}` : `${stat.perceptionBonus}`;
-              const wisModStr = stat.wisMod >= 0 ? `+${stat.wisMod}` : `${stat.wisMod}`;
-              const intModStr = stat.intMod >= 0 ? `+${stat.intMod}` : `${stat.intMod}`;
-
-              return (
-                <div key={pc.id} className="p-4 rounded-xl border bg-muted/20 space-y-4 shadow-sm">
-                  {/* PC Header */}
-                  <div className="flex items-center justify-between border-b pb-2">
-                    <div>
-                      <div className="font-bold text-sm text-foreground">{pc.name}</div>
-                      <div className="text-xs text-muted-foreground">{classLine(pc)}</div>
-                    </div>
-                    {stat.perceptionExpertise ? (
-                      <Badge variant="outline" className="text-[10px] text-sky-500 border-sky-500/30 bg-sky-500/10">
-                        {tc('dmControl.expertise')}
-                      </Badge>
-                    ) : stat.perceptionProficient ? (
-                      <Badge
-                        variant="outline"
-                        className="text-[10px] text-emerald-500 border-emerald-500/30 bg-emerald-500/10"
-                      >
-                        {tc('dmControl.proficient')}
-                      </Badge>
-                    ) : null}
-                  </div>
-
-                  {/* 3 Checks Grid */}
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    {/* Perception Box */}
-                    <div className="p-2 rounded-lg bg-sky-500/10 border border-sky-500/20 space-y-1">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center justify-center gap-1">
-                        <Eye className="size-3" /> {tc('dmControl.perc')}
-                      </div>
-                      <div
-                        className="text-lg font-black font-mono text-sky-600 dark:text-sky-400"
-                        title={tc('dmControl.passivePerception')}
-                      >
-                        {stat.passivePerception}
-                      </div>
-                      <div className="text-[10px] font-mono text-muted-foreground">
-                        {tc('dmControl.mod')} <span className="font-bold text-foreground">{perceptionModStr}</span>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleRollCheckForPC(pc, 'perception', stat.perceptionBonus)}
-                        className="h-6 w-full text-[10px] px-1 gap-1 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20"
-                      >
-                        <Dices className="size-2.5" /> {tc('dmControl.roll')}
-                      </Button>
-                    </div>
-
-                    {/* Wisdom Box */}
-                    <div className="p-2 rounded-lg bg-purple-500/10 border border-purple-500/20 space-y-1">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center justify-center gap-1">
-                        <Brain className="size-3" /> {tc('dmControl.wis')}
-                      </div>
-                      <div
-                        className="text-lg font-black font-mono text-purple-600 dark:text-purple-400"
-                        title={tc('dmControl.passiveWisdom')}
-                      >
-                        {stat.passiveWisdom}
-                      </div>
-                      <div className="text-[10px] font-mono text-muted-foreground">
-                        {tc('dmControl.mod')} <span className="font-bold text-foreground">{wisModStr}</span> (
-                        {stat.wisScore})
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleRollCheckForPC(pc, 'wisdom', stat.wisMod)}
-                        className="h-6 w-full text-[10px] px-1 gap-1 text-purple-600 dark:text-purple-400 hover:bg-purple-500/20"
-                      >
-                        <Dices className="size-2.5" /> {tc('dmControl.roll')}
-                      </Button>
-                    </div>
-
-                    {/* Intelligence Box */}
-                    <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 space-y-1">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center justify-center gap-1">
-                        <BookOpen className="size-3" /> {tc('dmControl.int')}
-                      </div>
-                      <div
-                        className="text-lg font-black font-mono text-amber-600 dark:text-amber-400"
-                        title={tc('dmControl.passiveIntelligence')}
-                      >
-                        {stat.passiveIntelligence}
-                      </div>
-                      <div className="text-[10px] font-mono text-muted-foreground">
-                        {tc('dmControl.mod')} <span className="font-bold text-foreground">{intModStr}</span> (
-                        {stat.intScore})
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleRollCheckForPC(pc, 'intelligence', stat.intMod)}
-                        className="h-6 w-full text-[10px] px-1 gap-1 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20"
-                      >
-                        <Dices className="size-2.5" /> {tc('dmControl.roll')}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+                  return (
+                    <tr key={pc.id} className="border-b last:border-b-0">
+                      <th scope="row" className="py-1.5 pr-3 text-left font-normal">
+                        <span className="font-bold text-foreground">{pc.name}</span>{' '}
+                        {stat.perceptionExpertise ? (
+                          <Badge variant="outline" className="text-[10px] text-sky-500 border-sky-500/30 bg-sky-500/10">
+                            {tc('dmControl.expertise')}
+                          </Badge>
+                        ) : stat.perceptionProficient ? (
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] text-emerald-500 border-emerald-500/30 bg-emerald-500/10"
+                          >
+                            {tc('dmControl.proficient')}
+                          </Badge>
+                        ) : null}
+                        <div className="text-xs text-muted-foreground">{classLine(pc)}</div>
+                      </th>
+                      {checks.map(([check, label, passive, mod, color]) => (
+                        <td key={check} className="px-2 py-1.5 whitespace-nowrap">
+                          <span className={`inline-block w-7 text-lg font-black font-mono ${color}`}>{passive}</span>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={`${tc('dmControl.roll')} ${label} — ${pc.name}`}
+                            onClick={() => handleRollCheckForPC(pc, check, mod)}
+                            className={`h-7 px-2 gap-1 font-mono text-xs ${color}`}
+                          >
+                            <Dices className="size-3" /> {mod >= 0 ? `+${mod}` : mod}
+                          </Button>
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>

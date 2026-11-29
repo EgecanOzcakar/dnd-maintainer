@@ -325,8 +325,8 @@ export default function NotesPage() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="bg-muted/50 border-b border-border">
-        <div className="max-w-6xl mx-auto px-8 py-8">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-3">
+        <div className="max-w-6xl mx-auto px-4 md:px-8 py-5">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 gap-3">
             <div>
               <h1 className="hidden md:flex text-4xl font-bold text-foreground items-center gap-3">
                 <Scroll className="size-10 text-primary" />
@@ -359,7 +359,7 @@ export default function NotesPage() {
 
       {/* Category Tabs and Controls */}
       <div className="bg-muted/50 border-b border-border">
-        <div className="max-w-6xl mx-auto px-8 py-4">
+        <div className="max-w-6xl mx-auto px-4 md:px-8 py-3">
           <div className="flex items-center justify-between flex-wrap gap-4">
             {/* Category Tabs */}
             <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0">
@@ -438,7 +438,7 @@ export default function NotesPage() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-8 py-12">
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-6">
         {isLoading ? (
           <div className="text-center py-12">
             <div className="inline-block animate-spin">
@@ -466,78 +466,64 @@ export default function NotesPage() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredNotes.map((note) => (
               <div
                 key={note.id}
-                className="group bg-card border border-border hover:border-ring rounded-lg overflow-hidden transition-all hover:shadow-md"
+                className="group flex flex-col gap-2 bg-card border border-border hover:border-ring rounded-lg p-4 transition-all hover:shadow-md"
               >
-                {/* Card Header */}
-                <div className="bg-muted/50 px-6 py-4 border-b border-border flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
+                <div className="flex items-start gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase">
                       <span className="text-primary">{note.category && getCategoryIcon(note.category)}</span>
-                      <span className="text-xs font-semibold text-muted-foreground uppercase">
-                        {note.category ? getCategoryLabel(note.category) : t('notes.uncategorized')}
-                      </span>
+                      {note.category ? getCategoryLabel(note.category) : t('notes.uncategorized')}
                     </div>
-                    <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2">
+                    <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2">
                       {note.title}
                     </h3>
                   </div>
-
                   <button
                     onClick={() => handleTogglePinned(note)}
                     aria-label={t('notes.togglePin')}
                     aria-pressed={note.is_pinned}
-                    className={`ml-2 p-2 -m-2 transition-colors ${
+                    className={`p-1 transition-colors ${
                       note.is_pinned ? 'text-primary' : 'text-muted-foreground hover:text-primary'
                     }`}
                   >
-                    <Pin className="size-5" />
+                    <Pin className="size-4" fill={note.is_pinned ? 'currentColor' : 'none'} />
                   </button>
                 </div>
 
-                {/* Card Body */}
-                <div className="px-6 py-4">
-                  {note.content && <p className="text-muted-foreground text-sm line-clamp-3 mb-3">{note.content}</p>}
+                {note.content && <p className="text-muted-foreground text-sm line-clamp-2">{note.content}</p>}
 
-                  {/* Tags */}
-                  {note.tags && note.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {note.tags.map((tag) => (
-                        <span key={tag} className="px-2 py-1 bg-muted text-muted-foreground rounded text-xs">
-                          #{tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Timestamp */}
-                  <div className="flex items-center gap-2 text-muted-foreground text-xs">
-                    <Clock className="size-3" />
-                    {new Date(note.updated_at).toLocaleDateString(undefined, {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })}
+                <div className="mt-auto flex items-center gap-2 text-xs text-muted-foreground">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                    <span className="flex items-center gap-1">
+                      <Clock className="size-3" />
+                      {new Date(note.updated_at).toLocaleDateString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
+                    </span>
+                    {note.tags?.map((tag) => (
+                      <span key={tag} className="px-1.5 py-0.5 bg-muted rounded">
+                        #{tag}
+                      </span>
+                    ))}
                   </div>
-                </div>
-
-                {/* Card Footer */}
-                <div className="bg-muted/50 px-6 py-3 border-t border-border flex items-center justify-between gap-2">
                   <button
                     onClick={() => handleEditNote(note)}
-                    className="flex-1 bg-muted hover:bg-accent text-foreground font-semibold py-2 rounded transition-colors text-sm"
+                    className="bg-muted hover:bg-accent text-foreground font-semibold px-3 py-1 rounded transition-colors"
                   >
                     {t('buttons.edit')}
                   </button>
                   <button
                     onClick={() => handleDeleteNote(note.id)}
                     aria-label={t('buttons.delete')}
-                    className="text-muted-foreground hover:text-destructive transition-colors p-2 -m-2"
+                    className="hover:text-destructive transition-colors p-1"
                   >
-                    <Trash2 className="size-5" />
+                    <Trash2 className="size-4" />
                   </button>
                 </div>
               </div>

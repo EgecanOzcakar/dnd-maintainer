@@ -1434,7 +1434,6 @@
     "perc": "Perc.",
     "wis": "Wis",
     "int": "Int",
-    "mod": "Mod:",
     "roll": "Roll",
     "hpTitle": "Party HP & Character Management",
     "hitPoints": "Hit Points",
@@ -1489,7 +1488,8 @@
     "confirmHealTitle": "Heal the whole party?",
     "confirmHeal": "Every party member with a max HP is set to full HP and their death saves are cleared.",
     "confirmResetTitle": "Reset initiatives?",
-    "confirmReset": "This clears every rolled initiative for the party."
+    "confirmReset": "This clears every rolled initiative for the party.",
+    "character": "Character"
   },
   "hitPoints": {
     "title": "Hit Points",

@@ -53,7 +53,8 @@ export function resolveResourcePools(
         max = level;
       } else if (maxSpec.mode === 'class-level-plus') {
         // e.g. Healing Light = 1 + Warlock level. Clamp at 0 (negative offset is unusual but allowed).
-        max = Math.max(0, level + maxSpec.offset);
+        const abilityMod = maxSpec.addAbility ? (abilities?.[maxSpec.addAbility].modifier ?? 0) : 0;
+        max = Math.max(0, level * (maxSpec.perLevel ?? 1) + maxSpec.offset + abilityMod);
       } else {
         const _exhaustive: never = maxSpec;
         throw new Error(`Unhandled resource-pool max mode: ${JSON.stringify(_exhaustive)}`);
@@ -78,13 +79,17 @@ export function resolveResourcePools(
       }
     }
 
-    pools.push({
+    const pool = {
       poolId: grant.poolId,
       max,
       regen: grant.regen,
       source,
       ...(dieSize !== undefined ? { dieSize } : {}),
-    });
+    };
+    // A later grant of the same pool upgrades it in place (Font of Inspiration: Bardic Inspiration → Short Rest).
+    const existing = pools.findIndex((p) => p.poolId === grant.poolId);
+    if (existing >= 0) pools[existing] = pool;
+    else pools.push(pool);
   }
   return pools;
 }

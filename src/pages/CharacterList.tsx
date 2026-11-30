@@ -202,13 +202,13 @@ export default function CharacterList() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3">
             {filteredAndSortedCharacters.map((character) => (
               <Link
                 key={character.id}
                 to={characterPath(character)}
                 title={character.status === 'draft' ? t('characterList.draftHint') : undefined}
-                className={`block p-6 rounded-lg border transition-all hover:shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
+                className={`block p-3 rounded-lg border transition-all hover:shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
                   character.status === 'draft'
                     ? 'bg-muted/40 border-amber-500/50 hover:border-amber-400 border-dashed'
                     : character.character_type === 'pc'
@@ -216,80 +216,68 @@ export default function CharacterList() {
                       : 'bg-muted/50 border-purple-500/30 hover:border-purple-400'
                 }`}
               >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    {character.portrait_url ? (
-                      <img
-                        src={character.portrait_url}
-                        alt={character.name}
-                        className="size-12 rounded-full object-cover shrink-0"
-                      />
-                    ) : (
-                      <div className="size-12 rounded-full bg-muted flex items-center justify-center text-lg font-bold text-muted-foreground shrink-0">
-                        {character.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <div>
-                      <h3 className="text-xl font-bold text-foreground mb-1">{character.name}</h3>
-                      {character.player_name && (
-                        <p className="text-sm text-muted-foreground">
-                          {t('characterList.player', { name: character.player_name })}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {character.status === 'draft' && (
-                      <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase bg-amber-900 text-amber-200">
-                        {t('characterList.draftBadge')}
-                      </span>
-                    )}
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-semibold uppercase ${
-                        character.character_type === 'pc'
-                          ? 'bg-blue-900 text-blue-200'
-                          : 'bg-purple-900 text-purple-200'
-                      }`}
-                    >
-                      {t(`characterType.${character.character_type}`)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="space-y-2 mb-4">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{t('characterList.species')}</span>
-                    <span className="text-foreground">
-                      {character.species ? tg(`species.${character.species}`, { defaultValue: character.species }) : ''}
-                    </span>
-                  </div>
-                  {character.background && isBackgroundId(character.background) && (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">{t('characterList.background')}</span>
-                      <span className="text-foreground">{tg(`backgrounds.${character.background}`)}</span>
+                <div className="flex items-center gap-3">
+                  {character.portrait_url ? (
+                    <img
+                      src={character.portrait_url}
+                      alt={character.name}
+                      className="size-12 rounded-full object-cover shrink-0"
+                    />
+                  ) : (
+                    <div className="size-12 rounded-full bg-background flex items-center justify-center text-lg font-bold text-muted-foreground shrink-0">
+                      {character.name.charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{t('characterList.class')}</span>
-                    <span className="text-foreground">
-                      {character.class ? tg(`classes.${character.class}`, { defaultValue: character.class }) : ''}
-                    </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="truncate text-base font-bold text-foreground">{character.name}</h3>
+                      {character.status === 'draft' && (
+                        <span className="shrink-0 px-2 py-0.5 rounded-full text-[0.65rem] font-semibold uppercase bg-amber-900 text-amber-200">
+                          {t('characterList.draftBadge')}
+                        </span>
+                      )}
+                      <span
+                        className={`ml-auto shrink-0 px-2 py-0.5 rounded-full text-[0.65rem] font-semibold uppercase ${
+                          character.character_type === 'pc'
+                            ? 'bg-blue-900 text-blue-200'
+                            : 'bg-purple-900 text-purple-200'
+                        }`}
+                      >
+                        {t(`characterType.${character.character_type}`)}
+                      </span>
+                    </div>
+                    <p className="truncate text-sm text-foreground">
+                      {[
+                        `${t('characterList.level')} ${character.level}`,
+                        character.species
+                          ? tg(`species.${character.species}`, { defaultValue: character.species })
+                          : '',
+                        character.class ? tg(`classes.${character.class}`, { defaultValue: character.class }) : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {[
+                        character.background && isBackgroundId(character.background)
+                          ? tg(`backgrounds.${character.background}`)
+                          : '',
+                        character.player_name ? t('characterList.player', { name: character.player_name }) : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{t('characterList.level')}</span>
-                    <span className="text-foreground font-semibold">{character.level}</span>
-                  </div>
-                </div>
-
-                <div className="border-t border-border pt-4 space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{t('characterList.hp')}</span>
-                    <span className="text-destructive font-semibold">{character.hit_points_max}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{t('characterList.ac')}</span>
-                    <span className="text-cyan-400 font-semibold">{character.armor_class}</span>
-                  </div>
+                  <dl className="flex shrink-0 gap-2 text-center">
+                    <div className="rounded border bg-background px-2 py-1">
+                      <dt className="text-[0.65rem] uppercase text-muted-foreground">{t('characterList.hp')}</dt>
+                      <dd className="text-sm font-bold text-destructive">{character.hit_points_max ?? '—'}</dd>
+                    </div>
+                    <div className="rounded border bg-background px-2 py-1">
+                      <dt className="text-[0.65rem] uppercase text-muted-foreground">{t('characterList.ac')}</dt>
+                      <dd className="text-sm font-bold text-foreground">{character.armor_class ?? '—'}</dd>
+                    </div>
+                  </dl>
                 </div>
               </Link>
             ))}

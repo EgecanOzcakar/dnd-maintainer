@@ -9,7 +9,13 @@ export type TaggedGrant<G extends Grant> = {
 
 // Counts class-origin bundles; relies on collectBundles emitting one per class level.
 export function getClassLevel(bundles: readonly GrantBundle[], classId: ClassId): number {
-  return bundles.filter((b) => b.source.origin === 'class' && b.source.id === classId).length;
+  // Count distinct levels, not bundles: a chosen fighting style or damage type is expanded into an
+  // extra bundle that reuses its granting level's source tag, and must not read as another level.
+  const levels = new Set<number>();
+  for (const { source } of bundles) {
+    if (source.origin === 'class' && source.id === classId) levels.add(source.level);
+  }
+  return levels.size;
 }
 
 type GrantByType = { [G in Grant as G['type']]: G };

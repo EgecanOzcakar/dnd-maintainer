@@ -83,7 +83,7 @@ export function Layout() {
 
       <main className="flex-1 overflow-auto flex flex-col">
         {/* Mobile-only top bar: hamburger + page title */}
-        <header className="md:hidden sticky top-0 z-30 flex items-center gap-2 h-14 px-3 bg-background/95 backdrop-blur border-b border-border">
+        <header className="md:hidden sticky top-0 z-30 flex shrink-0 items-center gap-2 h-14 px-3 bg-background/95 backdrop-blur border-b border-border">
           <Button
             variant="ghost"
             size="sm"

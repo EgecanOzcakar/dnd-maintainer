@@ -139,8 +139,10 @@ export function resolveCharacter(input: ResolverInput): ResolvedCharacter {
   // Build hitDie array from hit-die grants
   const hitDieGrants = collectGrantsByType(bundles, 'hit-die');
   const hitDieMap = new Map<HitDie, number>();
-  for (const { grant } of hitDieGrants) {
-    hitDieMap.set(grant.die, (hitDieMap.get(grant.die) ?? 0) + 1);
+  for (const { grant, source } of hitDieGrants) {
+    // The grant sits on a class's first level but stands for one die per level in that class.
+    const dice = source.origin === 'class' ? Math.max(1, getClassLevel(bundles, source.id)) : 1;
+    hitDieMap.set(grant.die, (hitDieMap.get(grant.die) ?? 0) + dice);
   }
   const hitDie = Array.from(hitDieMap.entries()).map(([die, count]) => ({ die, count }));
 

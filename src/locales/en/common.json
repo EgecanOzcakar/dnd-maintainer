@@ -678,7 +678,8 @@
       "speedFt": "{{value}} ft",
       "qtyAndWeight": "Qty: {{qty}} | Wt: {{weight}}",
       "size": "Size",
-      "saveDC": "DC {{dc}} ({{ability}})"
+      "saveDC": "DC {{dc}} ({{ability}})",
+      "levelValue": "Level {{level}}"
     },
     "personality": {
       "traits": "Traits",
@@ -802,7 +803,8 @@
       "bulkAdvanceHint": "Adds levels with average HP. Resolve subclass, ASI, and feature choices in Pending Choices.",
       "bulkAdvanceSuccess": "Advanced to {{className}} level {{level}}",
       "levelDownTitle": "Remove level {{level}}?",
-      "levelDownConfirm": "Your {{className}} level {{level}} choices (HP roll, features, spells) are set aside. You can restore the level straight afterwards with Restore Level."
+      "levelDownConfirm": "Your {{className}} level {{level}} choices (HP roll, features, spells) are set aside. You can restore the level straight afterwards with Restore Level.",
+      "manage": "Manage level"
     },
     "asi": {
       "asiTitle": "Ability Score Improvement",
@@ -854,7 +856,9 @@
       "cloneTitle": "Clone Character",
       "cloneNameLabel": "New character name",
       "copyOfName": "Copy of {{name}}",
-      "cloneSuccess": "Character cloned: {{name}}"
+      "cloneSuccess": "Character cloned: {{name}}",
+      "shortRestDone": "Short Rest taken: short-rest resources restored",
+      "longRestDone": "Long Rest taken: hit points, spell slots and resources restored"
     },
     "status": {
       "heroicInspiration": "Heroic Inspiration",
@@ -878,7 +882,8 @@
         "sheet": "Sheet",
         "inventory": "Inventory",
         "combat": "Combat",
-        "spells": "Spells"
+        "spells": "Spells",
+        "scene": "Scene"
       },
       "sections": {
         "combatStats": "Combat Stats",
@@ -1110,7 +1115,7 @@
       "charSummary": "{{species}} {{class}} • Level {{level}}"
     },
     "toolkit": {
-      "title": "Campaign Toolkit"
+      "title": "Campaign Settings"
     },
     "theme": "Campaign Theme",
     "themeDescription": "Customize the color theme for this campaign",
@@ -1431,7 +1436,6 @@
     "perc": "Perc.",
     "wis": "Wis",
     "int": "Int",
-    "mod": "Mod:",
     "roll": "Roll",
     "hpTitle": "Party HP & Character Management",
     "hitPoints": "Hit Points",
@@ -1486,7 +1490,8 @@
     "confirmHealTitle": "Heal the whole party?",
     "confirmHeal": "Every party member with a max HP is set to full HP and their death saves are cleared.",
     "confirmResetTitle": "Reset initiatives?",
-    "confirmReset": "This clears every rolled initiative for the party."
+    "confirmReset": "This clears every rolled initiative for the party.",
+    "character": "Character"
   },
   "hitPoints": {
     "title": "Hit Points",

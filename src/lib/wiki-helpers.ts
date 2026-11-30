@@ -82,7 +82,8 @@ export function evaluateResourcePoolMax(grant: Extract<Grant, { type: 'resource-
     case 'class-level':
       return level;
     case 'class-level-plus':
-      return Math.max(0, level + maxSpec.offset);
+      // No ability scores in the wiki — `addAbility` is left out.
+      return Math.max(0, level * (maxSpec.perLevel ?? 1) + maxSpec.offset);
     case 'proficiency-bonus':
       return getProficiencyBonus(level);
     case 'ability-mod':

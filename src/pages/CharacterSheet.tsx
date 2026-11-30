@@ -14,6 +14,7 @@ import { BackstoryPanel } from '@/components/character-sheet/BackstoryPanel';
 import { CharacterSheetHeader } from '@/components/character-sheet/CharacterSheetHeader';
 import { PlayerSceneViewer } from '@/components/battle-map/PlayerSceneViewer';
 import { CombatPanel } from '@/components/character-sheet/CombatPanel';
+import { ItemRemindersPanel } from '@/components/character-sheet/ItemRemindersPanel';
 import { ConditionsPanel } from '@/components/character-sheet/ConditionsPanel';
 import { EquipmentPanel } from '@/components/character-sheet/EquipmentPanel';
 import { FeaturesPanel } from '@/components/character-sheet/FeaturesPanel';
@@ -596,6 +597,7 @@ function CharacterSheetInner({
             <CurrencyPanel currency={character.currency} onChange={(currency) => handleUpdate({ currency })} />
             <CustomModifiersPanel
               modifiers={character.custom_modifiers}
+              items={itemsData}
               onChange={(custom_modifiers) => handleUpdate({ custom_modifiers })}
             />
             <InventoryTab
@@ -610,6 +612,7 @@ function CharacterSheetInner({
             <p className="text-xs text-muted-foreground mb-2">{tc('diceLog.hint')}</p>
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-4 md:gap-6 items-start">
               <div className="space-y-4 md:space-y-6">
+                <ItemRemindersPanel itemsData={itemsData} modifiers={character.custom_modifiers} />
                 <ConditionsPanel character={character} onUpdate={handleConditionsUpdate} />
                 {resolved && applied && (
                   <ActiveEffectsPanel
@@ -727,6 +730,7 @@ function CharacterSheetInner({
                   isStale={isStale}
                   buildError={buildError}
                 />
+                <ItemRemindersPanel itemsData={itemsData} modifiers={character.custom_modifiers} />
 
                 <ConditionsPanel character={character} onUpdate={handleConditionsUpdate} />
 

@@ -3,7 +3,7 @@
 > Generated from the Gherkin specs under `features/` by `npm run uat:checklist`.
 > Do not edit by hand — re-run the script to refresh.
 
-**156 scenarios** — 82 ready · 8 future (not built yet) · 66 draft
+**173 scenarios** — 82 ready · 25 future (not built yet) · 66 draft
 
 Status legend: **Ready** = expected to work today, validate it · **Future** = spec-ahead, expect it to fail/skip · **Draft** = no steps yet.
 
@@ -532,7 +532,7 @@ Status legend: **Ready** = expected to work today, validate it · **Future** = s
   - When the Dungeon Master resets "Curse of the Mist Lord" to inherit in Settings
   - Then "Curse of the Mist Lord" uses the "Default" theme
 
-## Future (8)
+## Future (25)
 
 ### `features/campaigns/archive-campaign.feature`
 
@@ -604,6 +604,119 @@ Status legend: **Ready** = expected to work today, validate it · **Future** = s
   - When the player attempts to finalize the build
   - Then the character is not finalized
   - And the player is shown what is still required
+
+### `features/encounters/monster-stat-blocks.feature`
+
+#### Monster stat blocks
+
+- [ ] **A DM writes a stat block**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - When the Dungeon Master creates a monster "Goblin Boss" with challenge rating "1", armor class 17 and 21 hit points
+  - Then the monster list shows "Goblin Boss"
+  - And the stat block for "Goblin Boss" shows "CR 1"
+  - And the stat block for "Goblin Boss" shows "AC 17"
+  - And the stat block for "Goblin Boss" shows "HP 21"
+- [ ] **Proficiency bonus and XP follow the challenge rating**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Test Creature" has challenge rating "0"
+  - Then the stat block for "Test Creature" shows "Proficiency Bonus +2"
+  - And the stat block for "Test Creature" shows "XP 10"
+- [ ] **Proficiency bonus and XP follow the challenge rating**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Test Creature" has challenge rating "1/4"
+  - Then the stat block for "Test Creature" shows "Proficiency Bonus +2"
+  - And the stat block for "Test Creature" shows "XP 50"
+- [ ] **Proficiency bonus and XP follow the challenge rating**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Test Creature" has challenge rating "5"
+  - Then the stat block for "Test Creature" shows "Proficiency Bonus +3"
+  - And the stat block for "Test Creature" shows "XP 1,800"
+- [ ] **Proficiency bonus and XP follow the challenge rating**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Test Creature" has challenge rating "17"
+  - Then the stat block for "Test Creature" shows "Proficiency Bonus +6"
+  - And the stat block for "Test Creature" shows "XP 18,000"
+- [ ] **Proficiency bonus and XP follow the challenge rating**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Test Creature" has challenge rating "30"
+  - Then the stat block for "Test Creature" shows "Proficiency Bonus +9"
+  - And the stat block for "Test Creature" shows "XP 155,000"
+- [ ] **Ability scores show their modifiers**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Ogre" has Strength 19 and Dexterity 8
+  - Then the stat block for "Ogre" shows "19 (+4)"
+  - And the stat block for "Ogre" shows "8 (-1)"
+- [ ] **Only the action sections a monster has are shown**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Goblin" has an action "Scimitar" and a reaction "Parry"
+  - Then the stat block for "Goblin" shows the "Actions" section with "Scimitar"
+  - And the stat block for "Goblin" shows the "Reactions" section with "Parry"
+  - And the stat block for "Goblin" has no "Legendary Actions" section
+  - And the stat block for "Goblin" has no "Lair Actions" section
+- [ ] **Legendary and lair actions**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Adult Red Dragon" has 3 legendary actions per round including "Tail Swipe"
+  - And the monster "Adult Red Dragon" has a lair action "Magma Eruption"
+  - Then the stat block for "Adult Red Dragon" shows the "Legendary Actions" section with "Tail Swipe"
+  - And the stat block for "Adult Red Dragon" shows "3/round"
+  - And the stat block for "Adult Red Dragon" shows the "Lair Actions" section with "Magma Eruption"
+  - And the stat block for "Adult Red Dragon" shows "initiative count 20"
+- [ ] **Another campaign's monsters are not listed**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Goblin" exists in the campaign
+  - And a monster "Beholder" exists in another campaign
+  - Then the monster list shows "Goblin"
+  - And the monster list does not show "Beholder"
+- [ ] **Adding a monster to an encounter makes an enemy combatant from its stat block**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Goblin" has armor class 15 and 7 hit points
+  - And an encounter "Ambush at the Ford" is being planned
+  - When the Dungeon Master adds "Goblin" to the encounter
+  - Then the encounter has an enemy combatant "Goblin" with 7 hit points and armor class 15
+  - And that combatant is linked to the monster "Goblin"
+- [ ] **Adding the same monster twice numbers the combatants**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Goblin" has armor class 15 and 7 hit points
+  - And an encounter "Ambush at the Ford" is being planned
+  - When the Dungeon Master adds "Goblin" to the encounter
+  - And the Dungeon Master adds "Goblin" to the encounter
+  - Then the encounter has combatants "Goblin 1" and "Goblin 2"
+- [ ] **A combatant opens its monster's stat block**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Goblin" has an action "Scimitar" and a reaction "Parry"
+  - And an encounter "Ambush at the Ford" has the monster "Goblin" as a combatant
+  - When the Dungeon Master opens the combatant "Goblin"
+  - Then the stat block shows "Scimitar"
+- [ ] **Damage is tracked per combatant, not on the stat block**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Goblin" has armor class 15 and 7 hit points
+  - And an encounter "Ambush at the Ford" is being planned
+  - And the Dungeon Master has added "Goblin" to the encounter twice
+  - When the Dungeon Master deals 5 damage to "Goblin 1"
+  - Then "Goblin 1" has 2 hit points
+  - And "Goblin 2" has 7 hit points
+  - And the monster "Goblin" still has 7 hit points
+- [ ] **Legendary actions are spent and refresh at the start of the monster's turn**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Adult Red Dragon" has 3 legendary actions per round including "Tail Swipe"
+  - And an encounter "Lair of Embers" has the monster "Adult Red Dragon" as a combatant
+  - When the Dungeon Master spends a legendary action for "Adult Red Dragon"
+  - Then "Adult Red Dragon" shows "2/3" legendary actions
+  - When the turn passes to "Adult Red Dragon"
+  - Then "Adult Red Dragon" shows "3/3" legendary actions
+- [ ] **A lair takes its turn at initiative count 20**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Adult Red Dragon" has a lair action "Magma Eruption"
+  - And an encounter "Lair of Embers" has the monster "Adult Red Dragon" as a combatant
+  - Then the initiative order has a "Lair Actions" entry at 20
+- [ ] **The encounter totals its monsters' XP**
+  - Given the Dungeon Master is running the campaign "Ashfall"
+  - Given the monster "Goblin" has challenge rating "1/4"
+  - And the monster "Goblin Boss" has challenge rating "1"
+  - And an encounter "Ambush at the Ford" is being planned
+  - And the Dungeon Master has added "Goblin" to the encounter twice
+  - And the Dungeon Master adds "Goblin Boss" to the encounter
+  - Then the encounter shows "Total XP 300"
 
 ## Draft (66)
 

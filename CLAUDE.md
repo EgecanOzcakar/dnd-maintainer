@@ -77,6 +77,8 @@ All user-facing strings must use `react-i18next` translation keys — never hard
 
 `src/lib/dnd-helpers.ts` contains D&D 5.5e (2024) reference data (species, classes, skills, backgrounds, alignments, conditions) and utility functions (ability modifier calculation, proficiency bonus, spell slot tables). Species/class/background data uses ID-based keys that correspond to translation keys in `gamedata.json`. See `docs/dnd-2024.md` for the contributor data-shape reference.
 
+**The rules engine is frozen.** Don't add rules-as-written coverage: no new subclass milestones, feature automation, feature actions (`src/lib/sources/feature-actions/`), spell mechanics (`src/lib/sources/spell-mechanics/`), or class-table backfills. A feature with no automation is shown by name and description, and the player tracks its uses by hand. Bug fixes to the derived math are still welcome: ability modifiers, proficiency bonus, saves, skills, AC, spell save DC and attack bonus, spell slots, HP. New work goes to DM and campaign tools instead. The coverage gaps listed below are accepted, not a to-do list.
+
 `src/lib/sources/` implements the **Source → Grant → Resolver pipeline**:
 
 - `classes.ts` / `subclasses.ts` / `species.ts` / `backgrounds.ts` / `feats.ts` — define `*Source` objects with per-level `Grant[]` arrays

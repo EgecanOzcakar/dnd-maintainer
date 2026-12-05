@@ -296,6 +296,97 @@ Then the character's inventory reflects the gold option","",""
 When the player attempts to finalize the build
 Then the character is not finalized
 And the player is shown what is still required","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","A DM writes a stat block","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+When the Dungeon Master creates a monster ""Goblin Boss"" with challenge rating ""1"", armor class 17 and 21 hit points
+Then the monster list shows ""Goblin Boss""
+And the stat block for ""Goblin Boss"" shows ""CR 1""
+And the stat block for ""Goblin Boss"" shows ""AC 17""
+And the stat block for ""Goblin Boss"" shows ""HP 21""","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Proficiency bonus and XP follow the challenge rating","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Test Creature"" has challenge rating ""0""
+Then the stat block for ""Test Creature"" shows ""Proficiency Bonus +2""
+And the stat block for ""Test Creature"" shows ""XP 10""","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Proficiency bonus and XP follow the challenge rating","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Test Creature"" has challenge rating ""1/4""
+Then the stat block for ""Test Creature"" shows ""Proficiency Bonus +2""
+And the stat block for ""Test Creature"" shows ""XP 50""","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Proficiency bonus and XP follow the challenge rating","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Test Creature"" has challenge rating ""5""
+Then the stat block for ""Test Creature"" shows ""Proficiency Bonus +3""
+And the stat block for ""Test Creature"" shows ""XP 1,800""","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Proficiency bonus and XP follow the challenge rating","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Test Creature"" has challenge rating ""17""
+Then the stat block for ""Test Creature"" shows ""Proficiency Bonus +6""
+And the stat block for ""Test Creature"" shows ""XP 18,000""","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Proficiency bonus and XP follow the challenge rating","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Test Creature"" has challenge rating ""30""
+Then the stat block for ""Test Creature"" shows ""Proficiency Bonus +9""
+And the stat block for ""Test Creature"" shows ""XP 155,000""","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Ability scores show their modifiers","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Ogre"" has Strength 19 and Dexterity 8
+Then the stat block for ""Ogre"" shows ""19 (+4)""
+And the stat block for ""Ogre"" shows ""8 (-1)""","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Only the action sections a monster has are shown","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Goblin"" has an action ""Scimitar"" and a reaction ""Parry""
+Then the stat block for ""Goblin"" shows the ""Actions"" section with ""Scimitar""
+And the stat block for ""Goblin"" shows the ""Reactions"" section with ""Parry""
+And the stat block for ""Goblin"" has no ""Legendary Actions"" section
+And the stat block for ""Goblin"" has no ""Lair Actions"" section","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Legendary and lair actions","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Adult Red Dragon"" has 3 legendary actions per round including ""Tail Swipe""
+And the monster ""Adult Red Dragon"" has a lair action ""Magma Eruption""
+Then the stat block for ""Adult Red Dragon"" shows the ""Legendary Actions"" section with ""Tail Swipe""
+And the stat block for ""Adult Red Dragon"" shows ""3/round""
+And the stat block for ""Adult Red Dragon"" shows the ""Lair Actions"" section with ""Magma Eruption""
+And the stat block for ""Adult Red Dragon"" shows ""initiative count 20""","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Another campaign's monsters are not listed","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Goblin"" exists in the campaign
+And a monster ""Beholder"" exists in another campaign
+Then the monster list shows ""Goblin""
+And the monster list does not show ""Beholder""","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Adding a monster to an encounter makes an enemy combatant from its stat block","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Goblin"" has armor class 15 and 7 hit points
+And an encounter ""Ambush at the Ford"" is being planned
+When the Dungeon Master adds ""Goblin"" to the encounter
+Then the encounter has an enemy combatant ""Goblin"" with 7 hit points and armor class 15
+And that combatant is linked to the monster ""Goblin""","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Adding the same monster twice numbers the combatants","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Goblin"" has armor class 15 and 7 hit points
+And an encounter ""Ambush at the Ford"" is being planned
+When the Dungeon Master adds ""Goblin"" to the encounter
+And the Dungeon Master adds ""Goblin"" to the encounter
+Then the encounter has combatants ""Goblin 1"" and ""Goblin 2""","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","A combatant opens its monster's stat block","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Goblin"" has an action ""Scimitar"" and a reaction ""Parry""
+And an encounter ""Ambush at the Ford"" has the monster ""Goblin"" as a combatant
+When the Dungeon Master opens the combatant ""Goblin""
+Then the stat block shows ""Scimitar""","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Damage is tracked per combatant, not on the stat block","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Goblin"" has armor class 15 and 7 hit points
+And an encounter ""Ambush at the Ford"" is being planned
+And the Dungeon Master has added ""Goblin"" to the encounter twice
+When the Dungeon Master deals 5 damage to ""Goblin 1""
+Then ""Goblin 1"" has 2 hit points
+And ""Goblin 2"" has 7 hit points
+And the monster ""Goblin"" still has 7 hit points","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","Legendary actions are spent and refresh at the start of the monster's turn","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Adult Red Dragon"" has 3 legendary actions per round including ""Tail Swipe""
+And an encounter ""Lair of Embers"" has the monster ""Adult Red Dragon"" as a combatant
+When the Dungeon Master spends a legendary action for ""Adult Red Dragon""
+Then ""Adult Red Dragon"" shows ""2/3"" legendary actions
+When the turn passes to ""Adult Red Dragon""
+Then ""Adult Red Dragon"" shows ""3/3"" legendary actions","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","A lair takes its turn at initiative count 20","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Adult Red Dragon"" has a lair action ""Magma Eruption""
+And an encounter ""Lair of Embers"" has the monster ""Adult Red Dragon"" as a combatant
+Then the initiative order has a ""Lair Actions"" entry at 20","",""
+"features/encounters/monster-stat-blocks.feature","Monster stat blocks","","The encounter totals its monsters' XP","Future (not built yet)","@future","Given the Dungeon Master is running the campaign ""Ashfall""
+Given the monster ""Goblin"" has challenge rating ""1/4""
+And the monster ""Goblin Boss"" has challenge rating ""1""
+And an encounter ""Ambush at the Ford"" is being planned
+And the Dungeon Master has added ""Goblin"" to the encounter twice
+And the Dungeon Master adds ""Goblin Boss"" to the encounter
+Then the encounter shows ""Total XP 300""","",""
 "features/admin/initiate-password-reset.feature","Admin-initiated password reset","","An admin sends a reset link to a user","Draft","@draft","Given the user is signed in as ""boss@example.com"" with the ""admin"" role
 Given an account exists for ""lockedout@example.com""
 When the admin initiates a password reset for ""lockedout@example.com""

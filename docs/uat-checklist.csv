@@ -296,6 +296,53 @@ Then the character's inventory reflects the gold option","",""
 When the player attempts to finalize the build
 Then the character is not finalized
 And the player is shown what is still required","",""
+"features/sessions/session-recap.feature","Generate an AI session recap","","The DM generates a recap draft from session notes","Future (not built yet)","@future","Given a campaign named ""Sunless Citadel"" with a session named ""Into the Ravine""
+Given the session has DM notes ""The party fought kobolds and freed Meepo.""
+And the recap service will reply ""Last time, our heroes freed Meepo the kobold.""
+When the DM generates a recap
+Then the recap service was sent the session notes
+And the recap draft ""Last time, our heroes freed Meepo the kobold."" is shown for review","",""
+"features/sessions/session-recap.feature","Generate an AI session recap","","Loot and experience are included in the recap request","Future (not built yet)","@future","Given a campaign named ""Sunless Citadel"" with a session named ""Into the Ravine""
+Given the session has DM notes ""Cleared the gatehouse.""
+And the session awarded 300 experience
+And the session loot includes ""Potion of Healing""
+And the recap service will reply ""The party claimed a Potion of Healing.""
+When the DM generates a recap
+Then the recap service was sent 300 experience
+And the recap service was sent the loot ""Potion of Healing""","",""
+"features/sessions/session-recap.feature","Generate an AI session recap","","Accepting the draft saves it as the session summary","Future (not built yet)","@future","Given a campaign named ""Sunless Citadel"" with a session named ""Into the Ravine""
+Given the session has DM notes ""The party fought kobolds and freed Meepo.""
+And the recap service will reply ""Last time, our heroes freed Meepo the kobold.""
+When the DM generates a recap
+And the DM accepts the recap draft
+Then the session summary is saved as ""Last time, our heroes freed Meepo the kobold.""","",""
+"features/sessions/session-recap.feature","Generate an AI session recap","","Discarding the draft leaves the summary unchanged","Future (not built yet)","@future","Given a campaign named ""Sunless Citadel"" with a session named ""Into the Ravine""
+Given the session has DM notes ""The party fought kobolds and freed Meepo.""
+And the session summary is ""Hand-written recap.""
+And the recap service will reply ""Last time, our heroes freed Meepo the kobold.""
+When the DM generates a recap
+And the DM discards the recap draft
+Then the session summary is still ""Hand-written recap.""","",""
+"features/sessions/session-recap.feature","Generate an AI session recap","","Accepting a draft over an existing summary asks for confirmation first","Future (not built yet)","@future","Given a campaign named ""Sunless Citadel"" with a session named ""Into the Ravine""
+Given the session has DM notes ""The party fought kobolds and freed Meepo.""
+And the session summary is ""Hand-written recap.""
+And the recap service will reply ""Last time, our heroes freed Meepo the kobold.""
+When the DM generates a recap
+And the DM accepts the recap draft
+Then the DM is asked to confirm replacing the existing summary
+And the session summary is still ""Hand-written recap.""","",""
+"features/sessions/session-recap.feature","Generate an AI session recap","","A session with no notes cannot be recapped","Future (not built yet)","@future","Given a campaign named ""Sunless Citadel"" with a session named ""Into the Ravine""
+Given the session has no DM notes
+When the DM opens the session
+Then the generate recap control is disabled
+And the DM sees that notes are needed to generate a recap","",""
+"features/sessions/session-recap.feature","Generate an AI session recap","","A failed recap request shows an error and keeps the summary","Future (not built yet)","@future","Given a campaign named ""Sunless Citadel"" with a session named ""Into the Ravine""
+Given the session has DM notes ""The party fought kobolds and freed Meepo.""
+And the session summary is ""Hand-written recap.""
+And the recap service will fail
+When the DM generates a recap
+Then a recap error is shown
+And the session summary is still ""Hand-written recap.""","",""
 "features/admin/initiate-password-reset.feature","Admin-initiated password reset","","An admin sends a reset link to a user","Draft","@draft","Given the user is signed in as ""boss@example.com"" with the ""admin"" role
 Given an account exists for ""lockedout@example.com""
 When the admin initiates a password reset for ""lockedout@example.com""
